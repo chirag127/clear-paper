@@ -1,0 +1,14 @@
+# Clear Paper for WezTerm. Generated from tokens/tokens.json by npm run build. Do not edit.
+[colors]
+background = "#FAF7F0"
+foreground = "#1A1713"
+cursor_bg = "#1A1713"
+cursor_fg = "#FAF7F0"
+cursor_border = "#1A1713"
+selection_bg = "#F5E08C"
+selection_fg = "#1A1713"
+ansi = ["#1A1713", "#891919", "#095225", "#594300", "#0A3C8C", "#6B1A63", "#004D61", "#3D372F"]
+brights = ["#4A4239", "#8B171C", "#095227", "#5A4300", "#13419A", "#781E72", "#004D62", "#26221C"]
+
+[metadata]
+name = "Clear Paper"

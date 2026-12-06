@@ -1,0 +1,11 @@
+#!/bin/sh
+# Clear Paper pre-commit gate. Enable once with: npm run hooks
+set -e
+node scripts/check-contrast.ts > /dev/null
+node scripts/build.ts --check
+if [ -x node_modules/.bin/stylelint ]; then
+  node_modules/.bin/stylelint "**/*.css"
+else
+  echo "pre-commit: stylelint not installed; run npm ci" >&2
+  exit 1
+fi

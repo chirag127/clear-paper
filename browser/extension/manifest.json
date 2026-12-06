@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Clear Paper for websites",
+  "version": "0.1.0",
+  "description": "Applies the Clear Paper light, high-contrast style to the sites you choose. Click the toolbar button to turn it on or off for a site.",
+  "icons": {
+    "128": "icon.png"
+  },
+  "action": {
+    "default_title": "Turn Clear Paper on or off for this site",
+    "default_icon": {
+      "128": "icon.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

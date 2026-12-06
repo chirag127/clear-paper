@@ -1,0 +1,6 @@
+**/*.ts
+**/*.map
+node_modules/**
+.vscode/**
+*.vsix
+settings.recommended.json

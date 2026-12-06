@@ -1,0 +1,80 @@
+{
+  "$comment": "Clear Paper shared rules. Extend from any site: {\"extends\": [\"<path>/clear-paper.json\"]}",
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": [
+      "rgb",
+      "rgba",
+      "hsl",
+      "hsla",
+      "hwb",
+      "lab",
+      "lch",
+      "oklab",
+      "oklch",
+      "color"
+    ],
+    "unit-disallowed-list": [
+      [
+        "px",
+        "pt"
+      ],
+      {
+        "ignoreProperties": {
+          "px": [
+            "/^border/",
+            "/^outline/",
+            "box-shadow",
+            "/^text-decoration/",
+            "text-underline-offset",
+            "width",
+            "height",
+            "clip"
+          ],
+          "pt": []
+        }
+      }
+    ],
+    "declaration-property-unit-disallowed-list": {
+      "font-size": [
+        "px",
+        "pt"
+      ],
+      "font": [
+        "px",
+        "pt"
+      ],
+      "line-height": [
+        "px"
+      ]
+    },
+    "declaration-property-value-disallowed-list": {
+      "font-weight": [
+        "100",
+        "200",
+        "300",
+        "lighter",
+        "thin",
+        "light"
+      ],
+      "font-style": [
+        "italic",
+        "oblique"
+      ],
+      "text-transform": [
+        "uppercase"
+      ],
+      "text-align": [
+        "justify"
+      ],
+      "outline": [
+        "none",
+        "0"
+      ],
+      "user-scalable": [
+        "no"
+      ]
+    }
+  }
+}
