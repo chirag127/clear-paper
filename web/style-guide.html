@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Clear Paper style guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Oriya:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="clear-paper.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<svg aria-hidden="true" focusable="false" style="display:none">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+  <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="container">
+    <p><strong>Clear Paper</strong></p>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="#type" aria-current="page">Type</a></li>
+        <li><a href="#buttons">Buttons</a></li>
+        <li><a href="#forms">Forms</a></li>
+        <li><a href="#alerts">Alerts</a></li>
+        <li><a href="#cards">Cards</a></li>
+        <li><a href="#table">Table</a></li>
+        <li><a href="#disclosure">Disclosure</a></li>
+        <li><a href="#media">Media</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <h1>Clear Paper style guide</h1>
+  <p>This page uses only the shared stylesheet. If something looks wrong, fix the stylesheet, not this page.</p>
+
+  <div class="cluster text-size" role="group" aria-labelledby="size-label">
+    <span class="label" id="size-label">Text size</span>
+    <button class="btn btn--secondary" type="button" data-size="100" aria-pressed="true">A<span class="visually-hidden"> normal text</span></button>
+    <button class="btn btn--secondary" type="button" data-size="125" aria-pressed="false">A+<span class="visually-hidden"> larger text</span></button>
+    <button class="btn btn--secondary" type="button" data-size="150" aria-pressed="false">A++<span class="visually-hidden"> largest text</span></button>
+  </div>
+
+  <section aria-labelledby="type">
+    <h2 id="type">Type</h2>
+    <p class="display">Display text</p>
+    <h3>Heading three</h3>
+    <p>Body text is 1.25rem with a 1.7 line height. Lines stay near 65 characters. Use <strong>bold</strong> for emphasis, never italics. A <a href="#type">link is always underlined</a>.</p>
+    <p class="text-muted">Muted text is for secondary details. It is never lighter than this.</p>
+    <p><small>Small text is the smallest size allowed.</small></p>
+    <h3>Hindi</h3>
+    <p lang="hi">यह हिंदी पाठ का उदाहरण है। अक्षर बड़े और साफ़ होने चाहिए।</p>
+    <h3>Odia</h3>
+    <p lang="or">ଏହା ଓଡ଼ିଆ ପାଠ୍ୟର ଉଦାହରଣ। ଅକ୍ଷର ବଡ଼ ଏବଂ ସ୍ପଷ୍ଟ ହେବା ଉଚିତ।</p>
+    <h3>Code</h3>
+    <p>Run <code>npm run check</code> before you commit. Press <kbd>Tab</kbd> to move focus.</p>
+    <pre><code>const ratio = contrast(text, canvas); // at least 7:1</code></pre>
+  </section>
+
+  <section aria-labelledby="buttons">
+    <h2 id="buttons">Buttons</h2>
+    <p>Button labels say what happens.</p>
+    <div class="cluster">
+      <button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Save changes</button>
+      <button class="btn btn--secondary" type="button">Cancel</button>
+      <button class="btn btn--danger" type="button">Delete account</button>
+      <button class="btn" type="button" disabled>Not available yet</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms">
+    <h2 id="forms">Forms</h2>
+    <form novalidate id="demo-form">
+      <div class="error-summary" id="error-summary" tabindex="-1" aria-live="assertive" hidden>
+        <h2>There is a problem</h2>
+        <ul>
+          <li><a href="#email">Enter an email address, like name@example.com</a></li>
+        </ul>
+      </div>
+
+      <div class="field">
+        <label for="name">Full name</label>
+        <input class="input" id="name" name="name" type="text" autocomplete="name" aria-describedby="name-hint">
+        <p class="hint" id="name-hint">As it appears on your ID.</p>
+      </div>
+
+      <div class="field" id="email-field">
+        <label for="email">Email address</label>
+        <p class="error-text" id="email-err" hidden><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg><span>Error: enter an email address, like name@example.com.</span></p>
+        <input class="input" id="email" name="email" type="email" autocomplete="email" aria-describedby="email-hint">
+        <p class="hint" id="email-hint">We only use this to reply to you.</p>
+      </div>
+
+      <div class="field">
+        <label for="topic">Topic</label>
+        <select class="select" id="topic" name="topic">
+          <option>General question</option>
+          <option>Report a problem</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea class="textarea" id="message" name="message" aria-describedby="message-hint"></textarea>
+        <p class="hint" id="message-hint">Short sentences are easiest to read.</p>
+      </div>
+
+      <fieldset class="field">
+        <legend>How should we contact you?</legend>
+        <div class="choice"><input type="radio" id="c1" name="contact" checked><label for="c1">Email</label></div>
+        <div class="choice"><input type="radio" id="c2" name="contact"><label for="c2">Phone</label></div>
+      </fieldset>
+      <div class="field">
+        <div class="choice"><input type="checkbox" id="terms" name="terms"><label for="terms">I agree to the terms</label></div>
+      </div>
+      <p><button class="btn" type="submit">Send message</button></p>
+    </form>
+  </section>
+
+  <section aria-labelledby="alerts">
+    <h2 id="alerts">Alerts</h2>
+    <p>Alerts never close on their own. Each has a bar, an icon and a bold label.</p>
+    <div class="stack">
+      <div class="alert alert--success" role="status"><svg class="icon alert__icon" aria-hidden="true"><use href="#i-check"/></svg><div class="alert__body"><p><span class="alert__label">Success:</span> Your changes are saved.</p></div></div>
+      <div class="alert alert--warning" role="status"><svg class="icon alert__icon" aria-hidden="true"><use href="#i-warn"/></svg><div class="alert__body"><p><span class="alert__label">Warning:</span> This page has unsaved changes.</p></div></div>
+      <div class="alert alert--error" role="status"><svg class="icon alert__icon" aria-hidden="true"><use href="#i-error"/></svg><div class="alert__body"><p><span class="alert__label">Error:</span> We could not save. Check your connection and try again.</p></div></div>
+      <div class="alert alert--info" role="status"><svg class="icon alert__icon" aria-hidden="true"><use href="#i-info"/></svg><div class="alert__body"><p><span class="alert__label">Note:</span> You can change this later in settings.</p></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cards">
+    <h2 id="cards">Cards</h2>
+    <div class="card-grid">
+      <article class="card"><h3>Read the guide</h3><p>Learn how to link the stylesheet.</p><p><a href="#type">Open the type section</a></p></article>
+      <article class="card"><h3>Check contrast</h3><p>Run the contrast script before every release.</p></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="table">
+    <h2 id="table">Table</h2>
+    <p>On narrow screens, each row becomes a list of labels and values.</p>
+    <table class="table">
+      <caption>Measured contrast of core pairs</caption>
+      <thead><tr><th scope="col">Pair</th><th scope="col">Ratio</th><th scope="col">Level</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Pair">Text on canvas</td><td data-label="Ratio">16.69:1</td><td data-label="Level">AAA</td></tr>
+        <tr><td data-label="Pair">Primary on canvas</td><td data-label="Ratio">9.63:1</td><td data-label="Level">AAA</td></tr>
+        <tr><td data-label="Pair">Muted text on surface</td><td data-label="Ratio">9.89:1</td><td data-label="Level">AAA</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="disclosure">
+    <h2 id="disclosure">Disclosure</h2>
+    <p>Use this instead of modals, carousels and hover menus.</p>
+    <details>
+      <summary>Show how to use this on a new site</summary>
+      <p>Link the stylesheet and the fonts, then use the classes on this page. Never write your own colours.</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="media">
+    <h2 id="media">Media</h2>
+    <figure>
+      <svg role="img" aria-labelledby="fig-title" viewBox="0 0 320 120" width="320" height="120">
+        <title id="fig-title">Two boxes: dark text on a warm off-white page</title>
+        <rect x="2" y="2" width="316" height="116" rx="8" fill="var(--color-canvas)" stroke="var(--color-border)" stroke-width="2"/>
+        <rect x="24" y="30" width="180" height="16" fill="var(--color-text)"/>
+        <rect x="24" y="62" width="120" height="16" fill="var(--color-primary)"/>
+      </svg>
+      <figcaption>Every image needs a text alternative. Video needs captions and never autoplays.</figcaption>
+    </figure>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container"><p class="text-muted">Clear Paper 0.1.0. MIT licence.</p></div>
+</footer>
+
+<script>
+  var buttons = document.querySelectorAll('[data-size]');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.documentElement.setAttribute('data-text-size', b.getAttribute('data-size'));
+      buttons.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+    });
+  });
+  document.getElementById('demo-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email');
+    var bad = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value);
+    var field = document.getElementById('email-field');
+    var err = document.getElementById('email-err');
+    var summary = document.getElementById('error-summary');
+    field.classList.toggle('field--error', bad);
+    err.hidden = !bad;
+    summary.hidden = !bad;
+    if (bad) {
+      email.setAttribute('aria-invalid', 'true');
+      email.setAttribute('aria-describedby', 'email-err email-hint');
+      summary.focus();
+    } else {
+      email.removeAttribute('aria-invalid');
+      email.setAttribute('aria-describedby', 'email-hint');
+    }
+  });
+</script>
+</body>
+</html>

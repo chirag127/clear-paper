@@ -1,0 +1,16 @@
+{
+  "$comment": "Sites must use Clear Paper variables. No colour literals and no px font sizes outside the generated stylesheet.",
+  "extends": [
+    "./stylelint/clear-paper.json"
+  ],
+  "ignoreFiles": [
+    "web/clear-paper.css",
+    "web/clear-paper.source-zip.css",
+    "tokens/tokens.css",
+    "node_modules/**",
+    "dist/**",
+    "test-results/**",
+    "playwright-report/**",
+    "browser/**"
+  ]
+}

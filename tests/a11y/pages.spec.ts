@@ -1,0 +1,79 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+// Every HTML page in web/ is listed here. Add new pages to this list.
+const PAGES = ['/style-guide.html'];
+
+for (const path of PAGES) {
+  test.describe(path, () => {
+    test('axe finds no WCAG A, AA or AAA issues', async ({ page }) => {
+      await page.goto(path);
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag2aaa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map(v => `${v.id}: ${v.nodes.length} node(s)`)).toEqual([]);
+    });
+
+    test('form errors also pass axe', async ({ page }) => {
+      await page.goto(path);
+      const submit = page.getByRole('button', { name: 'Send message' });
+      if (await submit.count()) {
+        await submit.click();
+        const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag2aaa']).analyze();
+        expect(results.violations.map(v => v.id)).toEqual([]);
+      }
+    });
+
+    test('reflows at 400% zoom (320 CSS px) with no sideways scroll', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(path);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+    test('reflows at 200% text size', async ({ page }) => {
+      await page.setViewportSize({ width: 640, height: 800 });
+      await page.goto(path);
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+    test('every focusable element shows a focus ring', async ({ page }) => {
+      await page.goto(path);
+      // A radio group is one tab stop, so walk real tab stops until focus leaves the page.
+      let stops = 0;
+      for (let i = 0; i < 200; i++) {
+        await page.keyboard.press('Tab');
+        const ring = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (!el || el === document.body) return null;
+          const s = getComputedStyle(el);
+          return { tag: el.tagName, outline: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+        });
+        if (ring === null) break;
+        stops++;
+        expect(ring.outline, `stop ${i} ${ring.tag} outline`).not.toBe('none');
+        expect(ring.width, `stop ${i} ${ring.tag} outline width`).toBeGreaterThanOrEqual(3);
+      }
+      expect(stops).toBeGreaterThan(10);
+    });
+
+    test('interactive targets are at least 48x48 px', async ({ page }) => {
+      await page.goto(path);
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll('button, .btn, .site-nav a, summary, .choice')]
+          .map(el => ({ el: el as HTMLElement, r: el.getBoundingClientRect() }))
+          .filter(({ el, r }) => el.offsetParent !== null && (r.height < 48 || r.width < 48))
+          .map(({ el, r }) => `${el.tagName}.${el.className} ${Math.round(r.width)}x${Math.round(r.height)}`));
+      expect(small).toEqual([]);
+    });
+
+    test('has one h1, a main landmark and a skip link', async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('main')).toHaveCount(1);
+      await expect(page.locator('a.skip-link[href="#main"]')).toHaveCount(1);
+    });
+  });
+}

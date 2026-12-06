@@ -1,0 +1,116 @@
+{
+  "manifest_version": 3,
+  "name": "Clear Paper",
+  "version": "0.1.0",
+  "description": "Light, high-contrast Chrome theme. Generated from Clear Paper tokens.",
+  "icons": {
+    "128": "icon.png"
+  },
+  "theme": {
+    "colors": {
+      "frame": [
+        241,
+        235,
+        221
+      ],
+      "frame_inactive": [
+        241,
+        235,
+        221
+      ],
+      "frame_incognito": [
+        241,
+        235,
+        221
+      ],
+      "frame_incognito_inactive": [
+        241,
+        235,
+        221
+      ],
+      "toolbar": [
+        250,
+        247,
+        240
+      ],
+      "toolbar_text": [
+        26,
+        23,
+        19
+      ],
+      "toolbar_button_icon": [
+        26,
+        23,
+        19
+      ],
+      "toolbar_field": [
+        255,
+        253,
+        248
+      ],
+      "toolbar_field_text": [
+        26,
+        23,
+        19
+      ],
+      "omnibox_background": [
+        255,
+        253,
+        248
+      ],
+      "omnibox_text": [
+        26,
+        23,
+        19
+      ],
+      "tab_text": [
+        26,
+        23,
+        19
+      ],
+      "tab_background_text": [
+        61,
+        55,
+        47
+      ],
+      "tab_background_text_inactive": [
+        61,
+        55,
+        47
+      ],
+      "bookmark_text": [
+        26,
+        23,
+        19
+      ],
+      "button_background": [
+        250,
+        247,
+        240
+      ],
+      "ntp_background": [
+        250,
+        247,
+        240
+      ],
+      "ntp_text": [
+        26,
+        23,
+        19
+      ],
+      "ntp_link": [
+        10,
+        60,
+        140
+      ],
+      "ntp_header": [
+        241,
+        235,
+        221
+      ]
+    },
+    "properties": {
+      "ntp_background_alignment": "bottom"
+    }
+  }
+}

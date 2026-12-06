@@ -1,0 +1,23 @@
+{
+  "workbench.colorTheme": "Clear Paper",
+  "window.autoDetectColorScheme": false,
+  "window.autoDetectHighContrast": false,
+  "workbench.preferredLightColorTheme": "Clear Paper",
+  "workbench.preferredHighContrastLightColorTheme": "Clear Paper",
+  "editor.fontFamily": "'Atkinson Hyperlegible Mono', 'Cascadia Mono', Consolas, monospace",
+  "editor.fontSize": 19,
+  "editor.lineHeight": 1.6,
+  "editor.fontLigatures": false,
+  "editor.cursorWidth": 3,
+  "editor.cursorBlinking": "solid",
+  "editor.smoothScrolling": false,
+  "editor.cursorSmoothCaretAnimation": "off",
+  "editor.minimap.enabled": false,
+  "editor.bracketPairColorization.enabled": false,
+  "editor.renderWhitespace": "none",
+  "workbench.reduceMotion": "on",
+  "terminal.integrated.fontFamily": "'Atkinson Hyperlegible Mono', 'Cascadia Mono', Consolas, monospace",
+  "terminal.integrated.fontSize": 15,
+  "terminal.integrated.minimumContrastRatio": 7,
+  "terminal.integrated.cursorBlinking": false
+}

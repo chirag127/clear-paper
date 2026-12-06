@@ -1,0 +1,32 @@
+# Clear Paper for Alacritty. Generated from tokens/tokens.json by npm run build. Do not edit.
+[colors.primary]
+background = "#FAF7F0"
+foreground = "#1A1713"
+
+[colors.cursor]
+text = "#FAF7F0"
+cursor = "#1A1713"
+
+[colors.selection]
+text = "#1A1713"
+background = "#F5E08C"
+
+[colors.normal]
+black = "#1A1713"
+red = "#891919"
+green = "#095225"
+yellow = "#594300"
+blue = "#0A3C8C"
+magenta = "#6B1A63"
+cyan = "#004D61"
+white = "#3D372F"
+
+[colors.bright]
+black = "#4A4239"
+red = "#8B171C"
+green = "#095227"
+yellow = "#5A4300"
+blue = "#13419A"
+magenta = "#781E72"
+cyan = "#004D62"
+white = "#26221C"
