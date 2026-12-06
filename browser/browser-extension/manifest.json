@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Clear Paper for websites",
+  "name": "Clear Paper Browser Extension",
   "version": "0.1.0",
   "description": "Applies the Clear Paper light, high-contrast style to the sites you choose. Click the toolbar button to turn it on or off for a site.",
   "icons": {

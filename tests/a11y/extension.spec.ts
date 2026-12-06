@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect, test } from '@playwright/test';
 
-const extDir = fileURLToPath(new URL('../../browser/extension', import.meta.url));
-const themeDir = fileURLToPath(new URL('../../browser/chrome-theme', import.meta.url));
+const extDir = fileURLToPath(new URL('../../browser/browser-extension', import.meta.url));
+const themeDir = fileURLToPath(new URL('../../browser/chromium-theme', import.meta.url));
 
 test('Chrome theme manifest uses only RGB triples', () => {
   const m = JSON.parse(readFileSync(`${themeDir}/manifest.json`, 'utf8'));

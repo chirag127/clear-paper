@@ -22,7 +22,12 @@ The full measured table is in [docs/contrast.md](docs/contrast.md).
 | Web CSS | `web/clear-paper.css` |
 | Tailwind | `web/tailwind.config.mjs` |
 | CSS variables | `tokens/tokens.css` |
-| VS Code | `vscode/` |
+| VS Code extension | `vscode-extension/` |
+| Chromium browser theme (Chrome, Edge, Brave, Vivaldi, Opera) | `browser/chromium-theme/` |
+| Firefox theme | `browser/firefox-theme/` |
+| Browser extension (Chromium) | `browser/browser-extension/` |
+| Userscript (Tampermonkey, Violentmonkey) | `browser/userscript/` |
+| Userstyle (Stylus) | `browser/userstyle/` |
 | Windows Terminal | `terminal/windows-terminal.json` |
 | iTerm2 | `terminal/Clear Paper.itermcolors` |
 | Alacritty, Kitty, WezTerm, Ghostty, Gogh | `terminal/` |
@@ -32,6 +37,8 @@ The full measured table is in [docs/contrast.md](docs/contrast.md).
 
 - Web: link `clear-paper.css` and the fonts. See `web/style-guide.html`.
 - VS Code: install the `.vsix`, then pick "Clear Paper" in Color Theme.
+- Chromium browsers: open the extensions page, turn on Developer mode, choose Load unpacked, pick `browser/chromium-theme/`.
+- Firefox: open `about:debugging`, This Firefox, Load Temporary Add-on, pick `browser/firefox-theme/manifest.json`.
 - Windows Terminal: add the scheme JSON to `schemes` in settings.json.
 - PowerShell: dot-source `clear-paper.ps1` from your profile.
 

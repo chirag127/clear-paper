@@ -170,7 +170,7 @@ function vscodeSettings() {
 }
 
 function vscodePackage() {
-  const path = new URL('vscode/package.json', root);
+  const path = new URL('vscode-extension/package.json', root);
   const pkg = JSON.parse(readFileSync(path, 'utf8'));
   pkg.version = t.version;
   return `${JSON.stringify(pkg, null, 2)}\n`;
@@ -303,7 +303,7 @@ function chromeTheme() {
     manifest_version: 3,
     name: t.name,
     version: t.version,
-    description: 'Light, high-contrast Chrome theme. Generated from Clear Paper tokens.',
+    description: 'Light, high-contrast theme for Chromium browsers (Chrome, Edge, Brave, Vivaldi, Opera). Generated from Clear Paper tokens.',
     icons: { 128: 'icon.png' },
     theme: {
       colors: {
@@ -322,7 +322,7 @@ function chromeTheme() {
 function extensionManifest() {
   return {
     manifest_version: 3,
-    name: `${t.name} for websites`,
+    name: `${t.name} Browser Extension`,
     version: t.version,
     description: 'Applies the Clear Paper light, high-contrast style to the sites you choose. Click the toolbar button to turn it on or off for a site.',
     icons: { 128: 'icon.png' },
@@ -421,19 +421,42 @@ ${body}}
 `;
 }
 
+function firefoxTheme() {
+  return {
+    manifest_version: 2,
+    name: `${t.name} Firefox Theme`,
+    version: t.version,
+    description: 'Light, high-contrast Firefox theme. Generated from Clear Paper tokens.',
+    browser_specific_settings: { gecko: { id: 'firefox-theme@clear-paper' } },
+    theme: {
+      colors: {
+        frame: c.surface, frame_inactive: c.surface, tab_background_text: c['text-muted'], tab_text: c.text, tab_selected: c.canvas, tab_line: c.primary,
+        toolbar: c.canvas, toolbar_text: c.text, toolbar_field: c.field, toolbar_field_text: c.text, toolbar_field_border: c.border,
+        toolbar_field_focus: c.field, toolbar_field_border_focus: c['focus-inner'], toolbar_field_highlight: c.selection, toolbar_field_highlight_text: c['selection-text'],
+        popup: c.canvas, popup_text: c.text, popup_border: c.border, popup_highlight: c.primary, popup_highlight_text: c['primary-text'],
+        sidebar: c.canvas, sidebar_text: c.text, sidebar_border: c.border, sidebar_highlight: c.primary, sidebar_highlight_text: c['primary-text'],
+        ntp_background: c.canvas, ntp_text: c.text, bookmark_text: c.text, icons: c.text, icons_attention: c.primary,
+      },
+      properties: { color_scheme: 'light', content_color_scheme: 'light' },
+    },
+  };
+}
+
 // ---------- Write ----------
 const outputs: Record<string, string> = {
-  'browser/chrome-theme/manifest.json': `${JSON.stringify(chromeTheme(), null, 2)}\n`,
-  'browser/extension/manifest.json': `${JSON.stringify(extensionManifest(), null, 2)}\n`,
-  'browser/extension/background.js': extensionBackground(),
-  'browser/extension/content.js': extensionContent(),
+  'browser/chromium-theme/manifest.json': `${JSON.stringify(chromeTheme(), null, 2)}\n`,
+  'browser/firefox-theme/manifest.json': `${JSON.stringify(firefoxTheme(), null, 2)}
+`,
+  'browser/browser-extension/manifest.json': `${JSON.stringify(extensionManifest(), null, 2)}\n`,
+  'browser/browser-extension/background.js': extensionBackground(),
+  'browser/browser-extension/content.js': extensionContent(),
   'browser/userscript/clear-paper.user.js': userscript(),
   'browser/userstyle/clear-paper.user.css': userstyle(),
   'tokens/tokens.css': cssVars(),
   'web/clear-paper.css': clearPaperCss(),
   'web/tailwind.config.mjs': tailwindConfig(),
-  'vscode/themes/clear-paper-color-theme.json': `${JSON.stringify(vscodeTheme(), null, 2)}\n`,
-  'vscode/settings.recommended.json': `${JSON.stringify(vscodeSettings(), null, 2)}\n`,
+  'vscode-extension/themes/clear-paper-color-theme.json': `${JSON.stringify(vscodeTheme(), null, 2)}\n`,
+  'vscode-extension/settings.recommended.json': `${JSON.stringify(vscodeSettings(), null, 2)}\n`,
   'terminal/windows-terminal.json': `${JSON.stringify(windowsTerminal(), null, 2)}\n`,
   'terminal/Clear Paper.itermcolors': iterm(),
   'terminal/alacritty.toml': alacritty(),
@@ -443,7 +466,7 @@ const outputs: Record<string, string> = {
   'terminal/gogh.yml': gogh(),
   'powershell/clear-paper.ps1': powershell(),
 };
-if (existsSync(new URL('vscode/package.json', root))) outputs['vscode/package.json'] = vscodePackage();
+if (existsSync(new URL('vscode-extension/package.json', root))) outputs['vscode-extension/package.json'] = vscodePackage();
 
 const check = process.argv.includes('--check');
 const stale = [];

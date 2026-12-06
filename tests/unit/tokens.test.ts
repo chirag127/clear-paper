@@ -39,7 +39,7 @@ test('generated CSS is light only and has no dark mode', () => {
 });
 
 test('VS Code theme uses token colours', () => {
-  const theme = JSON.parse(readFileSync(new URL('vscode/themes/clear-paper-color-theme.json', root), 'utf8'));
+  const theme = JSON.parse(readFileSync(new URL('vscode-extension/themes/clear-paper-color-theme.json', root), 'utf8'));
   assert.equal(theme.colors['editor.background'], t.color.canvas);
   assert.equal(theme.colors['terminal.ansiBrightYellow'], t.ansi.brightYellow);
 });

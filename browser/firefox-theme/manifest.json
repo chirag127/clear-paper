@@ -1,0 +1,49 @@
+{
+  "manifest_version": 2,
+  "name": "Clear Paper Firefox Theme",
+  "version": "0.1.0",
+  "description": "Light, high-contrast Firefox theme. Generated from Clear Paper tokens.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "firefox-theme@clear-paper"
+    }
+  },
+  "theme": {
+    "colors": {
+      "frame": "#F1EBDD",
+      "frame_inactive": "#F1EBDD",
+      "tab_background_text": "#3D372F",
+      "tab_text": "#1A1713",
+      "tab_selected": "#FAF7F0",
+      "tab_line": "#0A3C8C",
+      "toolbar": "#FAF7F0",
+      "toolbar_text": "#1A1713",
+      "toolbar_field": "#FFFDF8",
+      "toolbar_field_text": "#1A1713",
+      "toolbar_field_border": "#5C5346",
+      "toolbar_field_focus": "#FFFDF8",
+      "toolbar_field_border_focus": "#1A1713",
+      "toolbar_field_highlight": "#0A3C8C",
+      "toolbar_field_highlight_text": "#FFFFFF",
+      "popup": "#FAF7F0",
+      "popup_text": "#1A1713",
+      "popup_border": "#5C5346",
+      "popup_highlight": "#0A3C8C",
+      "popup_highlight_text": "#FFFFFF",
+      "sidebar": "#FAF7F0",
+      "sidebar_text": "#1A1713",
+      "sidebar_border": "#5C5346",
+      "sidebar_highlight": "#0A3C8C",
+      "sidebar_highlight_text": "#FFFFFF",
+      "ntp_background": "#FAF7F0",
+      "ntp_text": "#1A1713",
+      "bookmark_text": "#1A1713",
+      "icons": "#1A1713",
+      "icons_attention": "#0A3C8C"
+    },
+    "properties": {
+      "color_scheme": "light",
+      "content_color_scheme": "light"
+    }
+  }
+}
