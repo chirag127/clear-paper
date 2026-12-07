@@ -37,6 +37,8 @@ The full measured table is in [docs/contrast.md](docs/contrast.md).
 ## Install
 
 - **Web:** link `web/clear-paper.css` and the fonts. See `web/style-guide.html`.
+- **Web, pinned (recommended for sites):** `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/chirag127/clear-paper@v0.1.0/web/clear-paper.css">`. A tagged version never changes, so a later release cannot break your site.
+- **Web, latest and live style guide:** https://chirag127.github.io/clear-paper/ (always the newest build; use the pinned link in production).
 - **Tailwind v3:** `import clearPaper from './tailwind.config.mjs'` and use it as your config, with `clear-paper.css` on the page.
 - **Tailwind v4:** `@import "tailwindcss"; @import "./tailwind-theme.css";` with `web/tailwind-theme.css`.
 - **Stylelint:** `{ "extends": ["./stylelint/clear-paper.json"] }` blocks colour literals and px font sizes.
