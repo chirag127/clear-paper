@@ -24,7 +24,7 @@ jobs:
       - name: Package extension
         run: mkdir -p dist && cd vscode-extension && npx vsce package --out ../dist/clear-paper.vsix
       - name: Publish to VS Code Marketplace (trusted publishing, no token)
-        run: npx vsce publish --oidc --packagePath dist/clear-paper.vsix
+        run: npx vsce publish --oidc --skip-duplicate --packagePath dist/clear-paper.vsix
       - name: Publish to Open VSX
         if: ${{ env.OVSX_PAT != '' }}
         run: npx ovsx@1.4.0 publish dist/clear-paper.vsix -p "$OVSX_PAT"
