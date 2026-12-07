@@ -16,6 +16,8 @@
     "textLink.foreground": "#0A3C8C",
     "textLink.activeForeground": "#072B66",
     "textPreformat.foreground": "#1A1713",
+    "textPreformat.background": "#F1EBDD",
+    "textPreformat.border": "#5C5346",
     "textBlockQuote.background": "#F1EBDD",
     "textBlockQuote.border": "#5C5346",
     "textCodeBlock.background": "#F1EBDD",

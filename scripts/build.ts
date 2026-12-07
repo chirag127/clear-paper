@@ -116,7 +116,7 @@ function vscodeTheme() {
     foreground: c.text, descriptionForeground: c['text-muted'], errorForeground: c.error, focusBorder: c['focus-inner'],
     'selection.background': c['term-selection'], 'widget.border': c.border, 'contrastBorder': c.border, 'contrastActiveBorder': c['focus-inner'],
     'icon.foreground': c.text, 'textLink.foreground': c.primary, 'textLink.activeForeground': c['primary-hover'],
-    'textPreformat.foreground': c.text, 'textBlockQuote.background': c.surface, 'textBlockQuote.border': c.border, 'textCodeBlock.background': c.surface,
+    'textPreformat.foreground': c.text, 'textPreformat.background': c.surface, 'textPreformat.border': c.border, 'textBlockQuote.background': c.surface, 'textBlockQuote.border': c.border, 'textCodeBlock.background': c.surface,
     'editor.background': c.canvas, 'editor.foreground': c.text, 'editorCursor.foreground': c.text,
     'editor.selectionBackground': c['term-selection'], 'editor.selectionForeground': c.text, 'editor.inactiveSelectionBackground': c['term-selection'],
     'editor.selectionHighlightBorder': c.border, 'editor.wordHighlightBorder': c.border, 'editor.wordHighlightStrongBorder': c.primary,

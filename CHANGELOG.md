@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-08)
+
+- VS Code: inline code in Markdown views (extension pages, README previews, hovers) was dark text on a dark blue box. It now uses the surface colour, 15:1.
+
 ## 0.1.1 (2026-12-08)
 
 - Stricter token validation: rem-only sizes, required font and spacing keys, numeric app settings, unknown groups rejected.

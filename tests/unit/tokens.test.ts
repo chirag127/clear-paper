@@ -72,3 +72,9 @@ test('token validation rejects px sizes, missing keys and unknown groups', () =>
   assert.throws(bad(x => { x.darkMode = true; }), /darkMode/);
   assert.doesNotThrow(() => validateTokens(structuredClone(t)));
 });
+
+test('VS Code inline code has a light background behind dark text', () => {
+  const theme = JSON.parse(readFileSync(new URL('vscode-extension/themes/clear-paper-color-theme.json', root), 'utf8'));
+  assert.equal(theme.colors['textPreformat.background'], t.color.surface);
+  assert.ok(ratio(theme.colors['textPreformat.foreground'], theme.colors['textPreformat.background']) >= 7);
+});
