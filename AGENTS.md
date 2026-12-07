@@ -14,7 +14,7 @@
 
 | Job | Command | Healthy output ends with |
 | --- | --- | --- |
-| Build | `npm run build` | `built 22 files from tokens/tokens.json` |
+| Build | `npm run build` | `built 23 files from tokens/tokens.json` |
 | Lint | `npm run lint:css` | no output, exit 0 |
 | Test | `npm test` | `passed`, exit 0 |
 | Audit a page | `npm run audit -- <url-or-file>` | `Audit passed.` |

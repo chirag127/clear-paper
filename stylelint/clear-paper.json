@@ -78,6 +78,13 @@
       ]
     },
     "declaration-property-value-allowed-list": {
+      "font-size": [
+        "/^var\\(--text-[a-z0-9-]+\\)$/",
+        "inherit",
+        "100%",
+        "125%",
+        "150%"
+      ],
       "font-family": [
         "/^var\\(--font-(body|mono)\\)$/",
         "inherit"

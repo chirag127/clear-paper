@@ -77,3 +77,22 @@ for (const path of PAGES) {
     });
   });
 }
+
+test('the hidden attribute hides flex components such as .alert', async ({ page }) => {
+  await page.goto('/style-guide.html');
+  const hidden = page.locator('.alert[hidden]');
+  await expect(hidden).toHaveCount(1);
+  await expect(hidden).toBeHidden();
+});
+
+test('neutral inline status uses text colour, not the link colour', async ({ page }) => {
+  await page.goto('/style-guide.html');
+  const colours = await page.evaluate(() => {
+    const status = document.querySelector('.status:not([class*="status--"])');
+    return {
+      status: status ? getComputedStyle(status).color : null,
+      text: getComputedStyle(document.body).color,
+    };
+  });
+  expect(colours.status).toBe(colours.text);
+});

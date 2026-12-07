@@ -39,6 +39,18 @@ test('tokens.md lists every CSS variable for agents', () => {
   assert.deepEqual(vars.filter(v => !md.includes(`\`${v}\``)), []);
 });
 
+test('Tailwind v4 theme maps tokens and strips motion, shadow, blur and dark mode', () => {
+  const tw = readFileSync(new URL('web/tailwind-theme.css', root), 'utf8');
+  assert.match(tw, /@theme inline reference \{/);
+  for (const ns of ['color', 'font', 'text', 'leading', 'tracking', 'spacing', 'radius', 'shadow', 'blur', 'animate', 'ease', 'font-weight']) {
+    assert.match(tw, new RegExp(`--${ns}-\\*: initial;`), ns);
+  }
+  for (const k of Object.keys(t.color)) assert.ok(tw.includes(`--color-${k}: var(--color-${k});`), k);
+  for (const k of Object.keys(t.space)) assert.ok(tw.includes(`--spacing-${k}: var(--space-${k});`), k);
+  assert.doesNotMatch(tw, /#[0-9a-f]{3,8}\b/i);
+  assert.match(tw, /@custom-variant dark \(&:not\(&\)\);/);
+});
+
 test('generated CSS is light only and has no dark mode', () => {
   const css = readFileSync(new URL('web/clear-paper.css', root), 'utf8');
   assert.match(css, /color-scheme: light;/);

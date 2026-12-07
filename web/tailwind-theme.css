@@ -1,0 +1,72 @@
+/* Generated from tokens/tokens.json by npm run build. Do not edit.
+   Tailwind v4: @import "tailwindcss"; @import "<path>/tailwind-theme.css"; and link clear-paper.css.
+   Utilities not driven by the theme (transition, sticky, fixed, italic, uppercase) still exist: never use them. */
+@theme inline reference {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --spacing-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+  --perspective-*: initial;
+  --animate-*: initial;
+  --ease-*: initial;
+  --font-weight-*: initial;
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-field: var(--color-field);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-border: var(--color-border);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-text: var(--color-primary-text);
+  --color-visited: var(--color-visited);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --color-error-hover: var(--color-error-hover);
+  --color-focus-inner: var(--color-focus-inner);
+  --color-focus-outer: var(--color-focus-outer);
+  --color-selection: var(--color-selection);
+  --color-selection-text: var(--color-selection-text);
+  --color-term-selection: var(--color-term-selection);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+  --text-small: var(--text-small);
+  --text-body: var(--text-body);
+  --text-h3: var(--text-h3);
+  --text-h2: var(--text-h2);
+  --text-h1: var(--text-h1);
+  --text-display: var(--text-display);
+  --leading-body: var(--leading-body);
+  --leading-heading: var(--leading-heading);
+  --leading-code: var(--leading-code);
+  --leading-control: var(--leading-control);
+  --leading-field: var(--leading-field);
+  --tracking-body: var(--tracking-body);
+  --spacing: initial;
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-target: var(--target);
+  --spacing-control: var(--control-height);
+  --radius: var(--radius);
+  --radius-small: var(--radius-small);
+  --container-measure: var(--measure);
+  --container-page: var(--page-width);
+}
+
+/* One light theme: the dark: variant never matches. */
+@custom-variant dark (&:not(&));

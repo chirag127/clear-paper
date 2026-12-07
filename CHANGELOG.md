@@ -10,3 +10,7 @@
 - New leading tokens: `--leading-code`, `--leading-control`, `--leading-field`.
 - Removed the optional 120ms link and button transition. State changes are instant.
 - Build now writes `tokens/tokens.md`, a plain list of every CSS variable for agents.
+- Build now writes `web/tailwind-theme.css` for Tailwind v4: `@theme inline reference` maps tokens, resets colour, size, shadow, blur, animation and easing defaults, and turns off the `dark:` variant.
+- New `.status` inline component (icon + bold label + colour). Neutral uses text colour, never the link colour.
+- `[hidden]` now always hides, including flex components such as `.alert`.
+- Shared Stylelint config now also requires `font-size` tokens (root steps 100%, 125%, 150% allowed).

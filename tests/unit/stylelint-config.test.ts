@@ -27,6 +27,8 @@ const BAD: Record<string, string> = {
   'prefixed backdrop-filter': 'div { -webkit-backdrop-filter: blur(4px); }',
   'smooth scrolling': 'html { scroll-behavior: smooth; }',
   'light-dark()': 'p { color: light-dark(var(--color-text), var(--color-canvas)); }',
+  'rem font size literal': 'p { font-size: 1.1rem; }',
+  'em font size literal': 'p { font-size: 0.9em; }',
 };
 
 for (const [name, code] of Object.entries(BAD)) {
@@ -41,6 +43,8 @@ const GOOD: Record<string, string> = {
   'inherited font': 'button { font: inherit; line-height: inherit; font-family: inherit; }',
   'motion reset': '* { animation: none; transition: none; scroll-behavior: auto; }',
   'absolute skip link': '.skip-link { position: absolute; top: -10rem; }',
+  'token font size': 'h2 { font-size: var(--text-h2); }',
+  'root text size step': 'html[data-text-size="125"] { font-size: 125%; }',
 };
 
 for (const [name, code] of Object.entries(GOOD)) {

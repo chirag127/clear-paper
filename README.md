@@ -20,7 +20,8 @@ The full measured table is in [docs/contrast.md](docs/contrast.md).
 | Target | File |
 | --- | --- |
 | Web CSS | `web/clear-paper.css` |
-| Tailwind | `web/tailwind.config.mjs` |
+| Tailwind v3 config | `web/tailwind.config.mjs` |
+| Tailwind v4 theme | `web/tailwind-theme.css` |
 | CSS variables | `tokens/tokens.css` |
 | VS Code extension | `vscode-extension/` |
 | Chromium browser theme (Chrome, Edge, Brave, Vivaldi, Opera) | `browser/chromium-theme/` |

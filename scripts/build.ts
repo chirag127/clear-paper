@@ -55,6 +55,45 @@ function tailwindConfig() {
   return `// ${HEADER}\n// Requires web/clear-paper.css on the page; every value points at its CSS variables.\nexport default ${JSON.stringify(cfg, null, 2)};\n`;
 }
 
+// Tailwind v4: import after "tailwindcss", alongside clear-paper.css.
+// `inline reference` makes utilities read the Clear Paper variables directly and emits no
+// theme variables of its own. Namespaces Clear Paper does not want are reset to nothing.
+function tailwindTheme() {
+  const resets = ['color', 'font', 'text', 'leading', 'tracking', 'spacing', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'blur', 'perspective', 'animate', 'ease', 'font-weight']
+    .map(ns => `  --${ns}-*: initial;`);
+  const v = [
+    ...Object.keys(c).map(k => `  --color-${k}: var(--color-${k});`),
+    '  --font-body: var(--font-body);',
+    '  --font-mono: var(--font-mono);',
+    '  --font-weight-normal: 400;',
+    '  --font-weight-bold: 700;',
+    ...Object.keys(t.text).map(k => `  --text-${k}: var(--text-${k});`),
+    ...Object.keys(t.leading).map(k => `  --leading-${k}: var(--leading-${k});`),
+    '  --tracking-body: var(--tracking-body);',
+    '  --spacing: initial;',
+    ...Object.keys(t.space).map(k => `  --spacing-${k}: var(--space-${k});`),
+    '  --spacing-target: var(--target);',
+    '  --spacing-control: var(--control-height);',
+    '  --radius: var(--radius);',
+    '  --radius-small: var(--radius-small);',
+    '  --container-measure: var(--measure);',
+    '  --container-page: var(--page-width);',
+  ];
+  return [
+    `/* ${HEADER}`,
+    '   Tailwind v4: @import "tailwindcss"; @import "<path>/tailwind-theme.css"; and link clear-paper.css.',
+    '   Utilities not driven by the theme (transition, sticky, fixed, italic, uppercase) still exist: never use them. */',
+    '@theme inline reference {',
+    ...resets,
+    ...v,
+    '}',
+    '',
+    '/* One light theme: the dark: variant never matches. */',
+    '@custom-variant dark (&:not(&));',
+    '',
+  ].join('\n');
+}
+
 // Plain list of every CSS variable, for agents and the clear-paper skill.
 function tokensMd() {
   const rows = [...cssVars().matchAll(/^\s*(--[a-z0-9-]+):\s*(.+);$/gm)].map(m => `| \`${m[1]}\` | \`${m[2]}\` |`);
@@ -471,6 +510,7 @@ const outputs: Record<string, string> = {
   'tokens/tokens.md': tokensMd(),
   'web/clear-paper.css': clearPaperCss(),
   'web/tailwind.config.mjs': tailwindConfig(),
+  'web/tailwind-theme.css': tailwindTheme(),
   'vscode-extension/themes/clear-paper-color-theme.json': `${JSON.stringify(vscodeTheme(), null, 2)}\n`,
   'vscode-extension/settings.recommended.json': `${JSON.stringify(vscodeSettings(), null, 2)}\n`,
   'terminal/windows-terminal.json': `${JSON.stringify(windowsTerminal(), null, 2)}\n`,

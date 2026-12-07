@@ -80,6 +80,8 @@ html[data-text-size="150"] { font-size: 150%; }
 
 /* 2. RESET AND BASE --------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
+/* The hidden attribute always wins, even on flex components like .alert. */
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -368,6 +370,19 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 .alert--error .alert__label, .alert--error .alert__icon { color: var(--color-error); }
 .alert--info { border-left-color: var(--color-primary); }
 .alert--info .alert__label, .alert--info .alert__icon { color: var(--color-primary); }
+
+/* Inline status for table cells and lists: icon + bold label + colour.
+   Neutral or in-progress uses text colour; primary is reserved for links and buttons. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.status--success { color: var(--color-success); }
+.status--warning { color: var(--color-warning); }
+.status--error { color: var(--color-error); }
 
 /* 11. CARDS: border, never shadow alone ------------------------------------- */
 .card {
