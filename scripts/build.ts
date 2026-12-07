@@ -232,7 +232,7 @@ function ghostty() {
 }
 function gogh() {
   const lines = ANSI_ORDER.map((k, i) => `color_${String(i + 1).padStart(2, '0')}: '${a[k]}'`);
-  return `---\nname: '${t.name}'\n${lines.join('\n')}\nbackground: '${c.canvas}'\nforeground: '${c.text}'\ncursor: '${c.text}'\n`;
+  return `---\nname: '${t.name}'\nauthor: 'Chirag Singhal'\nauthor_name: 'Chirag Singhal'\nauthor_url: 'https://github.com/chirag127'\nvariant: 'light'\n${lines.join('\n')}\nbackground: '${c.canvas}'\nforeground: '${c.text}'\ncursor: '${c.text}'\n`;
 }
 
 // ---------- PowerShell ----------

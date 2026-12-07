@@ -1,5 +1,9 @@
 ---
 name: 'Clear Paper'
+author: 'Chirag Singhal'
+author_name: 'Chirag Singhal'
+author_url: 'https://github.com/chirag127'
+variant: 'light'
 color_01: '#1A1713'
 color_02: '#891919'
 color_03: '#095225'

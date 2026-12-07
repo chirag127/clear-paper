@@ -48,14 +48,17 @@ The VS Code extension ID is `chirag127.clear-paper`.
 
 ### One-time setup
 
+Microsoft retired global personal access tokens on 2026-12-01.
+This repo publishes to the VS Code Marketplace with GitHub Actions trusted publishing, so no Marketplace token is stored anywhere.
+
 1. Sign in at https://marketplace.visualstudio.com/manage with a personal Microsoft account.
 2. Create a publisher with ID `chirag127` and display name `Chirag Singhal`. The ID can never change.
-3. At https://dev.azure.com, open User settings, then Personal access tokens.
-   Create a token for "All accessible organizations" with scope "Marketplace, Manage".
-4. Run `npx vsce login chirag127` in this folder and paste the token.
-5. Add the token as a GitHub secret named `VSCE_PAT` (Settings, Secrets and variables, Actions).
-6. For Open VSX, sign in at https://open-vsx.org with GitHub and sign the publisher agreement.
-   Create a token in your user settings and add it as the secret `OVSX_PAT`.
+3. On the publisher page, open Trusted Publishing and add a policy:
+   owner `chirag127`, repository `clear-paper`, workflow `release.yml`, environment `release`.
+4. In GitHub, create an environment named `release` (Settings, Environments).
+5. For Open VSX, sign in at https://open-vsx.org with GitHub.
+   Link an eclipse.org account with the same GitHub name and accept the publisher agreement.
+   Create an access token in Settings, Access Tokens, and add it as the GitHub secret `OVSX_PAT`.
    Run `npx ovsx create-namespace chirag127 -p <token>` if the namespace is not yours yet.
 
 Never put a token in a file or a commit.
@@ -74,7 +77,7 @@ Never put a token in a file or a commit.
 ```sh
 cd vscode-extension
 npx vsce package --out ../dist/clear-paper.vsix
-npx vsce publish --packagePath ../dist/clear-paper.vsix
+npx vsce publish --packagePath ../dist/clear-paper.vsix   # needs vsce login or --azure-credential
 npx ovsx publish ../dist/clear-paper.vsix -p <token>
 code --install-extension chirag127.clear-paper
 ```

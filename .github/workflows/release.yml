@@ -4,12 +4,13 @@ on:
     tags: ['v*']
 permissions:
   contents: write
+  id-token: write
 jobs:
   release:
     runs-on: ubuntu-latest
+    environment: release
     env:
       OVSX_PAT: ${{ secrets.OVSX_PAT }}
-      VSCE_PAT: ${{ secrets.VSCE_PAT }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,12 +23,11 @@ jobs:
       - run: npm run test:a11y
       - name: Package extension
         run: cd vscode-extension && npx vsce package --out ../dist/clear-paper.vsix
+      - name: Publish to VS Code Marketplace (trusted publishing, no token)
+        run: npx vsce publish --oidc --packagePath dist/clear-paper.vsix
       - name: Publish to Open VSX
         if: ${{ env.OVSX_PAT != '' }}
         run: npx ovsx@1.4.0 publish dist/clear-paper.vsix -p "$OVSX_PAT"
-      - name: Publish to VS Code Marketplace
-        if: ${{ env.VSCE_PAT != '' }}
-        run: npx vsce publish --packagePath dist/clear-paper.vsix -p "$VSCE_PAT"
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
