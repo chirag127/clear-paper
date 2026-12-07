@@ -24,7 +24,7 @@
     "editorCursor.foreground": "#1A1713",
     "editor.selectionBackground": "#F5E08C",
     "editor.selectionForeground": "#1A1713",
-    "editor.inactiveSelectionBackground": "#FFF2BF",
+    "editor.inactiveSelectionBackground": "#F5E08C",
     "editor.selectionHighlightBorder": "#5C5346",
     "editor.wordHighlightBorder": "#5C5346",
     "editor.wordHighlightStrongBorder": "#0A3C8C",

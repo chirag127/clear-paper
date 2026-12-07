@@ -29,7 +29,7 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
         $cpProp = if ($cpKey -eq 'Default') { 'DefaultTokenColor' } else { "$($cpKey)Color" }
         if ($cpSupported -notcontains $cpProp) { $cpColors.Remove($cpKey) }
     }
-    Set-PSReadLineOption -Colors $cpColors
+    if ((Get-Command Set-PSReadLineOption).Parameters.ContainsKey('Colors')) { Set-PSReadLineOption -Colors $cpColors }
     Remove-Variable cpSupported, cpColors, cpKey, cpProp -ErrorAction SilentlyContinue
 }
 if ($PSVersionTable.PSVersion.Major -ge 7 -and $null -ne $PSStyle) {

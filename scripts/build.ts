@@ -118,7 +118,7 @@ function vscodeTheme() {
     'icon.foreground': c.text, 'textLink.foreground': c.primary, 'textLink.activeForeground': c['primary-hover'],
     'textPreformat.foreground': c.text, 'textBlockQuote.background': c.surface, 'textBlockQuote.border': c.border, 'textCodeBlock.background': c.surface,
     'editor.background': c.canvas, 'editor.foreground': c.text, 'editorCursor.foreground': c.text,
-    'editor.selectionBackground': c['term-selection'], 'editor.selectionForeground': c.text, 'editor.inactiveSelectionBackground': t.editor['find-match'],
+    'editor.selectionBackground': c['term-selection'], 'editor.selectionForeground': c.text, 'editor.inactiveSelectionBackground': c['term-selection'],
     'editor.selectionHighlightBorder': c.border, 'editor.wordHighlightBorder': c.border, 'editor.wordHighlightStrongBorder': c.primary,
     'editor.findMatchBackground': c['term-selection'], 'editor.findMatchBorder': c['focus-inner'], 'editor.findMatchHighlightBackground': t.editor['find-match'], 'editor.findMatchHighlightBorder': c.border,
     'editor.lineHighlightBackground': c.surface, 'editor.lineHighlightBorder': c.surface, 'editorLineNumber.foreground': c['text-muted'], 'editorLineNumber.activeForeground': c.text,
@@ -308,7 +308,7 @@ ${read.map(([k, v]) => `        ${k} = ${v}`).join('\n')}
         $cpProp = if ($cpKey -eq 'Default') { 'DefaultTokenColor' } else { "$($cpKey)Color" }
         if ($cpSupported -notcontains $cpProp) { $cpColors.Remove($cpKey) }
     }
-    Set-PSReadLineOption -Colors $cpColors
+    if ((Get-Command Set-PSReadLineOption).Parameters.ContainsKey('Colors')) { Set-PSReadLineOption -Colors $cpColors }
     Remove-Variable cpSupported, cpColors, cpKey, cpProp -ErrorAction SilentlyContinue
 }
 if ($PSVersionTable.PSVersion.Major -ge 7 -and $null -ne $PSStyle) {

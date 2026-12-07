@@ -66,6 +66,26 @@ export function validateTokens(raw: unknown): Tokens {
   for (const k of ['font', 'text', 'leading', 'tracking', 'spacing', 'space', 'app']) {
     if (!isObject(raw[k])) throw new Error(`tokens.json is missing the "${k}" group`);
   }
+  const KNOWN = new Set(['$description', 'name', 'version', 'color', 'syntax', 'editor', 'ansi', 'font', 'text', 'leading', 'tracking', 'spacing', 'space', 'app', ...SCALAR_KEYS]);
+  for (const k of Object.keys(raw)) if (!KNOWN.has(k)) throw new Error(`tokens.json ${k} is not a known token`);
+  const need = (group: string, keys: string[]) => {
+    const g = raw[group] as Record<string, unknown>;
+    for (const k of keys) if (typeof g[k] !== 'string' || !(g[k] as string).trim()) throw new Error(`tokens.json ${group}.${k} must be a non-empty string`);
+  };
+  need('font', ['body', 'mono', 'mono-family', 'mono-fallback']);
+  need('leading', ['body', 'heading']);
+  need('tracking', ['body']);
+  need('spacing', ['word']);
+  for (const [k, v] of Object.entries(raw.text as Record<string, unknown>)) {
+    if (typeof v !== 'string' || !/^\d+(\.\d+)?rem$/.test(v)) throw new Error(`tokens.json text.${k} must be a rem size, got ${JSON.stringify(v)}`);
+  }
+  for (const [k, v] of Object.entries(raw.space as Record<string, unknown>)) {
+    if (typeof v !== 'string' || !/^\d+(\.\d+)?rem$/.test(v)) throw new Error(`tokens.json space.${k} must be a rem size, got ${JSON.stringify(v)}`);
+  }
+  for (const k of ['editor-font-size', 'editor-line-height', 'terminal-font-size', 'cursor-width']) {
+    const v = (raw.app as Record<string, unknown>)[k];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) throw new Error(`tokens.json app.${k} must be a positive number`);
+  }
   return raw as unknown as Tokens;
 }
 

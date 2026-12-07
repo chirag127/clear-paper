@@ -29,6 +29,16 @@ const BAD: Record<string, string> = {
   'light-dark()': 'p { color: light-dark(var(--color-text), var(--color-canvas)); }',
   'rem font size literal': 'p { font-size: 1.1rem; }',
   'em font size literal': 'p { font-size: 0.9em; }',
+  'hex colour': 'p { color: #333333; }',
+  'rgb colour': 'p { color: rgb(0 0 0); }',
+  'hsl colour': 'p { color: hsl(0 0% 20%); }',
+  'named colour': 'p { color: gray; }',
+  'px font size': 'p { font-size: 14px; }',
+  italics: 'p { font-style: italic; }',
+  'light weight': 'p { font-weight: 300; }',
+  uppercase: 'p { text-transform: uppercase; }',
+  'justified text': 'p { text-align: justify; }',
+  'outline removed': 'a:focus { outline: none; }',
 };
 
 for (const [name, code] of Object.entries(BAD)) {

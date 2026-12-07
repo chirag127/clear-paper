@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrastPairs } from '../../scripts/check-contrast.ts';
 import { formatRatio, ratio } from '../../scripts/lib/color.ts';
-import { ANSI_ORDER, loadTokens, root } from '../../scripts/lib/tokens.ts';
+import { ANSI_ORDER, loadTokens, root, validateTokens } from '../../scripts/lib/tokens.ts';
 
 const t = loadTokens();
 
@@ -62,4 +62,13 @@ test('VS Code theme uses token colours', () => {
   const theme = JSON.parse(readFileSync(new URL('vscode-extension/themes/clear-paper-color-theme.json', root), 'utf8'));
   assert.equal(theme.colors['editor.background'], t.color.canvas);
   assert.equal(theme.colors['terminal.ansiBrightYellow'], t.ansi.brightYellow);
+});
+
+test('token validation rejects px sizes, missing keys and unknown groups', () => {
+  const bad = (f: (x: any) => void) => { const x = structuredClone(t) as any; f(x); return () => validateTokens(x); };
+  assert.throws(bad(x => { x.text.body = '16px'; }), /text.body/);
+  assert.throws(bad(x => { delete x.leading.body; }), /leading.body/);
+  assert.throws(bad(x => { x.app['editor-font-size'] = 'big'; }), /editor-font-size/);
+  assert.throws(bad(x => { x.darkMode = true; }), /darkMode/);
+  assert.doesNotThrow(() => validateTokens(structuredClone(t)));
 });
