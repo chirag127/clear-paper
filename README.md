@@ -40,7 +40,7 @@ The full measured table is in [docs/contrast.md](docs/contrast.md).
 - **Tailwind v3:** `import clearPaper from './tailwind.config.mjs'` and use it as your config, with `clear-paper.css` on the page.
 - **Tailwind v4:** `@import "tailwindcss"; @import "./tailwind-theme.css";` with `web/tailwind-theme.css`.
 - **Stylelint:** `{ "extends": ["./stylelint/clear-paper.json"] }` blocks colour literals and px font sizes.
-- **VS Code:** install `chirag127.clear-paper` from the Marketplace, or the `.vsix` from a release. Pick "Clear Paper" in Color Theme.
+- **VS Code:** install `Chiragsinghal.clear-paper` from the Marketplace, or the `.vsix` from a release. Pick "Clear Paper" in Color Theme.
 - **Chromium browsers (Chrome, Edge, Brave, Vivaldi, Opera):** extensions page, Developer mode, Load unpacked, pick `browser/chromium-theme/`.
 - **Firefox theme:** `about:debugging`, This Firefox, Load Temporary Add-on, pick `browser/firefox-theme/manifest.json`.
 - **Browser extension:** Load unpacked, pick `browser/browser-extension/`. Click the toolbar button to turn Clear Paper on or off for a site.
@@ -56,7 +56,7 @@ The full measured table is in [docs/contrast.md](docs/contrast.md).
 
 ## Publish a release
 
-The VS Code extension ID is `chirag127.clear-paper`.
+The VS Code extension ID is `Chiragsinghal.clear-paper`.
 
 ### One-time setup
 
@@ -64,14 +64,14 @@ Microsoft retired global personal access tokens on 2026-12-01.
 This repo publishes to the VS Code Marketplace with GitHub Actions trusted publishing, so no Marketplace token is stored anywhere.
 
 1. Sign in at https://marketplace.visualstudio.com/manage with a personal Microsoft account.
-2. Create a publisher with ID `chirag127` and display name `Chirag Singhal`. The ID can never change.
+2. Use the publisher with ID `Chiragsinghal` and display name `Chirag singhal`. The ID can never change.
 3. On the publisher page, open Trusted Publishing and add a policy:
    owner `chirag127`, repository `clear-paper`, workflow `release.yml`, environment `release`.
 4. In GitHub, create an environment named `release` (Settings, Environments).
 5. For Open VSX, sign in at https://open-vsx.org with GitHub.
    Link an eclipse.org account with the same GitHub name and accept the publisher agreement.
    Create an access token in Settings, Access Tokens, and add it as the GitHub secret `OVSX_PAT`.
-   Run `npx ovsx create-namespace chirag127 -p <token>` if the namespace is not yours yet.
+   Run `npx ovsx create-namespace Chiragsinghal -p <token>` if the namespace is not yours yet.
 
 Never put a token in a file or a commit.
 
@@ -91,7 +91,7 @@ cd vscode-extension
 npx vsce package --out ../dist/clear-paper.vsix
 npx vsce publish --packagePath ../dist/clear-paper.vsix   # needs vsce login or --azure-credential
 npx ovsx publish ../dist/clear-paper.vsix -p <token>
-code --install-extension chirag127.clear-paper
+code --install-extension Chiragsinghal.clear-paper
 ```
 
 ### Verified publisher (blue tick)
