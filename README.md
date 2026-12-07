@@ -56,3 +56,7 @@ See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Licence
 
 MIT.
+
+## Author
+
+Made by Chirag Singhal ([GitHub](https://github.com/chirag127)). Company: [oriz.in](https://oriz.in).

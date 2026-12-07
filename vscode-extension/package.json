@@ -1,9 +1,13 @@
 {
-  "name": "clear-paper-theme",
+  "name": "clear-paper",
   "displayName": "Clear Paper",
   "description": "A light, high-contrast colour theme. Text colours are measured at 7:1 or better (WCAG AAA) against the background.",
   "version": "0.1.0",
-  "publisher": "oriz-in",
+  "publisher": "chirag127",
+  "author": {
+    "name": "Chirag Singhal",
+    "url": "https://github.com/chirag127"
+  },
   "license": "MIT",
   "icon": "icon.png",
   "repository": {
