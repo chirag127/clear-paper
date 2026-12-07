@@ -36,12 +36,23 @@ The full measured table is in [docs/contrast.md](docs/contrast.md).
 
 ## Install
 
-- Web: link `clear-paper.css` and the fonts. See `web/style-guide.html`.
-- VS Code: install the `.vsix`, then pick "Clear Paper" in Color Theme.
-- Chromium browsers: open the extensions page, turn on Developer mode, choose Load unpacked, pick `browser/chromium-theme/`.
-- Firefox: open `about:debugging`, This Firefox, Load Temporary Add-on, pick `browser/firefox-theme/manifest.json`.
-- Windows Terminal: add the scheme JSON to `schemes` in settings.json.
-- PowerShell: dot-source `clear-paper.ps1` from your profile.
+- **Web:** link `web/clear-paper.css` and the fonts. See `web/style-guide.html`.
+- **Tailwind v3:** `import clearPaper from './tailwind.config.mjs'` and use it as your config, with `clear-paper.css` on the page.
+- **Tailwind v4:** `@import "tailwindcss"; @import "./tailwind-theme.css";` with `web/tailwind-theme.css`.
+- **Stylelint:** `{ "extends": ["./stylelint/clear-paper.json"] }` blocks colour literals and px font sizes.
+- **VS Code:** install `chirag127.clear-paper` from the Marketplace, or the `.vsix` from a release. Pick "Clear Paper" in Color Theme.
+- **Chromium browsers (Chrome, Edge, Brave, Vivaldi, Opera):** extensions page, Developer mode, Load unpacked, pick `browser/chromium-theme/`.
+- **Firefox theme:** `about:debugging`, This Firefox, Load Temporary Add-on, pick `browser/firefox-theme/manifest.json`.
+- **Browser extension:** Load unpacked, pick `browser/browser-extension/`. Click the toolbar button to turn Clear Paper on or off for a site.
+- **Userscript:** with Tampermonkey or Violentmonkey, open https://raw.githubusercontent.com/chirag127/clear-paper/main/browser/userscript/clear-paper.user.js
+- **Userstyle:** with Stylus, open https://raw.githubusercontent.com/chirag127/clear-paper/main/browser/userstyle/clear-paper.user.css
+- **Windows Terminal:** add `terminal/windows-terminal.json` to `schemes` in settings.json and set `"colorScheme": "Clear Paper"`.
+- **Alacritty:** `[general] import = ["/path/to/alacritty.toml"]`.
+- **Kitty:** `include /path/to/kitty.conf` in kitty.conf.
+- **WezTerm:** copy `wezterm.toml` to your colors folder as `Clear Paper.toml`, then `config.color_scheme = "Clear Paper"`.
+- **Ghostty:** copy `terminal/ghostty` to `~/.config/ghostty/themes/Clear Paper`, then `theme = Clear Paper`.
+- **iTerm2:** Settings, Profiles, Colors, Color Presets, Import, pick `Clear Paper.itermcolors`.
+- **PowerShell:** dot-source `powershell/clear-paper.ps1` from your profile.
 
 ## Publish a release
 
@@ -71,7 +82,7 @@ Never put a token in a file or a commit.
 3. Run `npm run build`, then `npm test`. Every check must pass.
 4. Re-check contrast for any colour you changed: `npm run contrast`.
 5. Commit, then tag: `git tag v0.1.0` and `git push --tags`.
-6. CI tests, packages, publishes to both registries when the secrets exist, and makes a GitHub release.
+6. CI tests and packages the extension. It publishes to the VS Code Marketplace with trusted publishing, and fails if that is not set up yet. It publishes to Open VSX only when the `OVSX_PAT` secret exists. Then it makes a GitHub release with every artifact.
 
 ### Manual publish
 

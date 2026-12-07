@@ -17,11 +17,14 @@ for (const path of PAGES) {
     test('form errors also pass axe', async ({ page }) => {
       await page.goto(path);
       const submit = page.getByRole('button', { name: 'Send message' });
-      if (await submit.count()) {
-        await submit.click();
-        const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag2aaa']).analyze();
-        expect(results.violations.map(v => v.id)).toEqual([]);
-      }
+      test.skip((await submit.count()) === 0, 'page has no demo form');
+      await submit.click();
+      await expect(page.locator('#error-summary')).toBeVisible();
+      await expect(page.locator('#email-err')).toBeVisible();
+      await expect(page.locator('#email')).toHaveAttribute('aria-invalid', 'true');
+      await expect(page.locator('#error-summary')).toBeFocused();
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag2aaa']).analyze();
+      expect(results.violations.map(v => v.id)).toEqual([]);
     });
 
     test('reflows at 400% zoom (320 CSS px) with no sideways scroll', async ({ page }) => {

@@ -252,7 +252,7 @@ a:hover { color: var(--color-primary-hover); text-decoration-thickness: 3px; }
 .btn--secondary { color: var(--color-primary); background: var(--color-canvas); }
 .btn--secondary:visited { color: var(--color-primary); }
 .btn--secondary:hover { background: var(--color-surface); color: var(--color-primary-hover); }
-.btn--secondary[aria-pressed="true"] { background: var(--color-primary); color: var(--color-primary-text); }
+.btn--secondary[aria-pressed="true"] { background: var(--color-primary); color: var(--color-primary-text); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 4px; }
 .btn--danger { background: var(--color-error); border-color: var(--color-error); }
 .btn--danger:hover { background: var(--color-error-hover); border-color: var(--color-error-hover); }
 .btn[disabled], .btn[aria-disabled="true"] {
@@ -408,11 +408,11 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
 .table thead th { background: var(--color-surface); font-weight: 700; border-top: var(--border-width) solid var(--color-border); }
 @media (max-width: 40em) {
   .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
-  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table, .table tbody, .table tr, .table th, .table td { display: block; width: 100%; }
   .table tr { margin-bottom: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius); }
-  .table td { border-bottom: 1px solid var(--color-border); }
-  .table td:last-child { border-bottom: 0; }
-  .table td[data-label]::before { content: attr(data-label) ": "; font-weight: 700; }
+  .table tbody :is(th, td) { border-bottom: 1px solid var(--color-border); }
+  .table tbody :is(th, td):last-child { border-bottom: 0; }
+  .table :is(th, td)[data-label]::before { content: attr(data-label) ": "; font-weight: 700; }
 }
 
 /* 13. DISCLOSURE: use instead of modals, carousels and hover menus ---------- */
@@ -460,6 +460,7 @@ video::cue { font-size: var(--text-body); background: var(--color-text); color: 
   .btn, .input, .select, .textarea, .card, .alert, details, .error-summary { border-color: CanvasText; }
   .btn[disabled], .btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
   .icon { stroke: CanvasText; }
+  .btn--secondary[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
 }
 @media (prefers-contrast: more) {
   :root { --color-border: var(--color-text); --color-text-muted: var(--color-text); }
@@ -472,4 +473,5 @@ video::cue { font-size: var(--text-body); background: var(--color-text); color: 
   a[href^="http"]::after { content: " (" attr(href) ")"; }
   .skip-link, .site-nav, .text-size, .btn { display: none; }
   details { border: 0; }
+  details::details-content { content-visibility: visible; display: block; }
 }

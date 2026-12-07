@@ -10,7 +10,7 @@ It uses a warm off-white background and near-black text.
 - No italics. Keywords and headings use bold instead.
 - One light theme only.
 
-The full contrast table is in the project README.
+The full measured contrast table is in [docs/contrast.md](https://github.com/chirag127/clear-paper/blob/main/docs/contrast.md).
 
 ## Install
 

@@ -184,3 +184,9 @@
 | Terminal ANSI | brightWhite `#26221C` | canvas `#FAF7F0` | 14.77:1 | 7:1 | Pass |
 | Terminal ANSI | brightWhite `#26221C` | surface `#F1EBDD` | 13.30:1 | 7:1 | Pass |
 | Terminal ANSI | brightWhite `#26221C` | term-selection `#F5E08C` | 11.99:1 | 7:1 | Pass |
+| App chrome | text `#1A1713` | term-selection `#F5E08C` | 13.54:1 | 7:1 | Pass |
+| App chrome | canvas `#FAF7F0` | primary `#0A3C8C` | 9.63:1 | 7:1 | Pass |
+| App chrome | text-muted `#3D372F` | surface `#F1EBDD` | 9.89:1 | 7:1 | Pass |
+| App chrome | primary-text `#FFFFFF` | primary `#0A3C8C` | 10.30:1 | 7:1 | Pass |
+| UI parts | scrollbar (border 80%) `#7C7468` | canvas `#FAF7F0` | 4.30:1 | 3:1 | Pass |
+| UI parts | scrollbar (border 80%) `#7A7164` | surface `#F1EBDD` | 4.03:1 | 3:1 | Pass |

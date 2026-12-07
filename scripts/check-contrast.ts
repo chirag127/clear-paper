@@ -45,6 +45,17 @@ export function contrastPairs(t: Tokens): PairResult[] {
 
   const termBgs: Record<string, Hex> = { canvas: c.canvas, surface: c.surface, 'term-selection': c['term-selection'] };
   for (const k of ANSI_ORDER) for (const [bg, bgHex] of Object.entries(termBgs)) add('Terminal ANSI', k, t.ansi[k], bg, bgHex, TEXT);
+  // App chrome pairs used by terminal and editor exports (search hits, tab bars, list highlights).
+  for (const [fg, bg] of [['text', 'term-selection'], ['canvas', 'primary'], ['text-muted', 'surface'], ['primary-text', 'primary']] as [ColorName, ColorName][]) {
+    add('App chrome', fg, c[fg], bg, c[bg], TEXT);
+  }
+  // VS Code scrollbar thumb is border at 80% alpha; check it blended over its real backdrops.
+  const blend = (fg: Hex, alpha: number, bg: Hex): Hex => {
+    const f = [1, 3, 5].map(i => parseInt(fg.slice(i, i + 2), 16));
+    const b = [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16));
+    return `#${f.map((v, i) => Math.round(v * alpha + (b[i] ?? 0) * (1 - alpha)).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+  };
+  for (const bg of ['canvas', 'surface'] as ColorName[]) add('UI parts', 'scrollbar (border 80%)', blend(c.border, 0xcc / 255, c[bg]), bg, c[bg], UI);
   return out;
 }
 

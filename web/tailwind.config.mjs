@@ -1,7 +1,10 @@
 // Generated from tokens/tokens.json by npm run build. Do not edit.
 // Requires web/clear-paper.css on the page; every value points at its CSS variables.
 export default {
-  "darkMode": false,
+  "darkMode": [
+    "class",
+    ".clear-paper-never-dark"
+  ],
   "theme": {
     "colors": {
       "canvas": "var(--color-canvas)",
@@ -29,6 +32,17 @@ export default {
     "fontFamily": {
       "body": "var(--font-body)",
       "mono": "var(--font-mono)"
+    },
+    "fontWeight": {
+      "normal": "400",
+      "bold": "700"
+    },
+    "lineHeight": {
+      "body": "var(--leading-body)",
+      "heading": "var(--leading-heading)",
+      "code": "var(--leading-code)",
+      "control": "var(--leading-control)",
+      "field": "var(--leading-field)"
     },
     "fontSize": {
       "small": "var(--text-small)",
@@ -68,13 +82,6 @@ export default {
       "maxWidth": {
         "measure": "var(--measure)",
         "page": "var(--page-width)"
-      },
-      "lineHeight": {
-        "body": "var(--leading-body)",
-        "heading": "var(--leading-heading)",
-        "code": "var(--leading-code)",
-        "control": "var(--leading-control)",
-        "field": "var(--leading-field)"
       }
     }
   }

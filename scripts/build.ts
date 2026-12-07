@@ -1,6 +1,6 @@
 // Generates every Clear Paper artifact from tokens/tokens.json.
-// Usage: node scripts/build.mjs          write all files
-//        node scripts/build.mjs --check  fail if any generated file is stale
+// Usage: node scripts/build.ts          write all files
+//        node scripts/build.ts --check  fail if any generated file is stale
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,10 +36,12 @@ function clearPaperCss() {
 function tailwindConfig() {
   const map = (obj: object, prefix: string) => Object.fromEntries(Object.keys(obj).map(k => [k, `var(--${prefix}-${k})`]));
   const cfg = {
-    darkMode: false,
+    darkMode: ['class', '.clear-paper-never-dark'],
     theme: {
       colors: { ...map(c, 'color'), transparent: 'transparent', current: 'currentColor' },
       fontFamily: { body: 'var(--font-body)', mono: 'var(--font-mono)' },
+      fontWeight: { normal: '400', bold: '700' },
+      lineHeight: map(t.leading, 'leading'),
       fontSize: map(t.text, 'text'),
       spacing: { 0: '0', ...map(t.space, 'space') },
       borderRadius: { none: '0', DEFAULT: 'var(--radius)', small: 'var(--radius-small)' },
@@ -48,7 +50,6 @@ function tailwindConfig() {
         minHeight: { target: 'var(--target)', control: 'var(--control-height)' },
         minWidth: { target: 'var(--target)' },
         maxWidth: { measure: 'var(--measure)', page: 'var(--page-width)' },
-        lineHeight: map(t.leading, 'leading'),
       },
     },
   };
@@ -137,7 +138,7 @@ function vscodeTheme() {
     'activityBarBadge.background': c.primary, 'activityBarBadge.foreground': c['primary-text'], 'badge.background': c.primary, 'badge.foreground': c['primary-text'],
     'sideBar.background': c.surface, 'sideBar.foreground': c.text, 'sideBar.border': c.border, 'sideBarTitle.foreground': c.text, 'sideBarSectionHeader.background': c.surface, 'sideBarSectionHeader.foreground': c.text, 'sideBarSectionHeader.border': c.border,
     'list.activeSelectionBackground': c.primary, 'list.activeSelectionForeground': c['primary-text'], 'list.activeSelectionIconForeground': c['primary-text'],
-    'list.inactiveSelectionBackground': c.canvas, 'list.inactiveSelectionForeground': c.text, 'list.hoverBackground': c.canvas, 'list.hoverForeground': c.text,
+    'list.inactiveSelectionBackground': c['term-selection'], 'list.inactiveFocusOutline': c.border, 'list.inactiveSelectionForeground': c.text, 'list.hoverBackground': c.canvas, 'list.hoverForeground': c.text,
     'list.focusOutline': c['focus-inner'], 'list.focusAndSelectionOutline': c['focus-outer'], 'list.highlightForeground': c.primary, 'list.errorForeground': c.error, 'list.warningForeground': c.warning,
     'tree.indentGuidesStroke': c.border,
     'statusBar.background': c.surface, 'statusBar.foreground': c.text, 'statusBar.border': c.border, 'statusBar.noFolderBackground': c.surface, 'statusBar.debuggingBackground': c.warning, 'statusBar.debuggingForeground': c['primary-text'],
@@ -255,11 +256,11 @@ const normal: readonly AnsiName[] = ANSI_ORDER.slice(0, 8);
 const bright: readonly AnsiName[] = ANSI_ORDER.slice(8);
 function alacritty() {
   const block = (keys: readonly AnsiName[]) => keys.map((k, i) => `${normal[i]} = "${a[k]}"`).join('\n');
-  return `# ${t.name} for Alacritty. ${HEADER}\n[colors.primary]\nbackground = "${c.canvas}"\nforeground = "${c.text}"\n\n[colors.cursor]\ntext = "${c.canvas}"\ncursor = "${c.text}"\n\n[colors.selection]\ntext = "${c.text}"\nbackground = "${c['term-selection']}"\n\n[colors.normal]\n${block(normal)}\n\n[colors.bright]\n${block(bright)}\n`;
+  return `# ${t.name} for Alacritty. ${HEADER}\n[colors.primary]\nbackground = "${c.canvas}"\nforeground = "${c.text}"\n\n[colors.cursor]\ntext = "${c.canvas}"\ncursor = "${c.text}"\n\n[colors.selection]\ntext = "${c.text}"\nbackground = "${c['term-selection']}"\n\n[colors.search]\nmatches = { foreground = "${c.text}", background = "${c['term-selection']}" }\nfocused_match = { foreground = "${c.canvas}", background = "${c.primary}" }\n\n[colors.hints]\nstart = { foreground = "${c.canvas}", background = "${c.primary}" }\nend = { foreground = "${c.text}", background = "${c['term-selection']}" }\n\n[colors.normal]\n${block(normal)}\n\n[colors.bright]\n${block(bright)}\n`;
 }
 function kitty() {
   const lines = ANSI_ORDER.map((k, i) => `color${i} ${a[k]}`);
-  return `# ${t.name} for Kitty. ${HEADER}\nbackground ${c.canvas}\nforeground ${c.text}\ncursor ${c.text}\ncursor_text_color ${c.canvas}\nselection_background ${c['term-selection']}\nselection_foreground ${c.text}\nurl_color ${c.primary}\n${lines.join('\n')}\n`;
+  return `# ${t.name} for Kitty. ${HEADER}\nbackground ${c.canvas}\nforeground ${c.text}\ncursor ${c.text}\ncursor_text_color ${c.canvas}\nselection_background ${c['term-selection']}\nselection_foreground ${c.text}\nurl_color ${c.primary}\nactive_border_color ${c.primary}\ninactive_border_color ${c.border}\nbell_border_color ${c.warning}\ntab_bar_background ${c.canvas}\ntab_bar_margin_color ${c.canvas}\nactive_tab_foreground ${c.text}\nactive_tab_background ${c['term-selection']}\nactive_tab_font_style bold\ninactive_tab_foreground ${c['text-muted']}\ninactive_tab_background ${c.surface}\ninactive_tab_font_style normal\n${lines.join('\n')}\n`;
 }
 function wezterm() {
   const list = (keys: readonly AnsiName[]) => `[${keys.map(k => `"${a[k]}"`).join(', ')}]`;
@@ -285,7 +286,7 @@ function powershell() {
     ['Comment', esc(s.comment)], ['Keyword', esc(s.keyword)], ['Number', esc(s.number)], ['Variable', esc(c.text)],
     ['Operator', esc(s.operator)], ['Type', esc(s.type)], ['Member', esc(c.text)], ['Error', esc(c.error)],
     ['Emphasis', esc(c.primary)], ['ContinuationPrompt', esc(c['text-muted'])], ['InlinePrediction', esc(c['text-muted'])],
-    ['ListPrediction', esc(c['text-muted'])], ['Selection', sel],
+    ['ListPrediction', esc(c['text-muted'])], ['ListPredictionSelected', sel], ['ListPredictionTooltip', esc(c['text-muted'])], ['Selection', sel],
   ];
   const style: [string, string][] = [
     ['Formatting.FormatAccent', esc(c.primary)], ['Formatting.TableHeader', esc(c.primary)], ['Formatting.ErrorAccent', esc(c.error)],
@@ -303,20 +304,22 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
     $cpColors = @{
 ${read.map(([k, v]) => `        ${k} = ${v}`).join('\n')}
     }
-    foreach ($cpKey in @($cpColors.Keys)) { if ($cpSupported -notcontains "$($cpKey)Color") { $cpColors.Remove($cpKey) } }
+    foreach ($cpKey in @($cpColors.Keys)) {
+        $cpProp = if ($cpKey -eq 'Default') { 'DefaultTokenColor' } else { "$($cpKey)Color" }
+        if ($cpSupported -notcontains $cpProp) { $cpColors.Remove($cpKey) }
+    }
     Set-PSReadLineOption -Colors $cpColors
-    Remove-Variable cpSupported, cpColors, cpKey -ErrorAction SilentlyContinue
+    Remove-Variable cpSupported, cpColors, cpKey, cpProp -ErrorAction SilentlyContinue
 }
 if ($PSVersionTable.PSVersion.Major -ge 7 -and $null -ne $PSStyle) {
     $cpStyle = [ordered]@{
 ${style.map(([k, v]) => `        '${k}' = ${v}`).join('\n')}
     }
     foreach ($cpPath in $cpStyle.Keys) {
-        $cpGroup, $cpName = $cpPath -split '\.'
+        $cpGroup, $cpName = $cpPath.Split('.', 2)
         $cpTarget = $PSStyle.$cpGroup
         if ($null -ne $cpTarget -and $cpTarget.PSObject.Properties.Name -contains $cpName) { $cpTarget.$cpName = $cpStyle[$cpPath] }
     }
-    if ($PSStyle.Progress.PSObject.Properties.Name -contains 'View') { $PSStyle.Progress.View = 'Classic' }
     Remove-Variable cpStyle, cpPath, cpGroup, cpName, cpTarget -ErrorAction SilentlyContinue
 }
 # <<< clear-paper <<<
@@ -331,6 +334,7 @@ function pageOverrideCss(): string {
 body { background: ${c.canvas} !important; color: ${c.text} !important; line-height: ${t.leading.body} !important; }
 body *:not(${media}) {
   background-color: transparent !important;
+  background-image: none !important;
   color: ${c.text} !important;
   border-color: ${c.border} !important;
   text-shadow: none !important;
@@ -340,6 +344,8 @@ body *:not(${media}) {
 body :is(p, li, dd, dt, td, th, label, blockquote, h1, h2, h3, h4, h5, h6, a, span, div, button, input, textarea, select) { font-family: ${t.font.body} !important; }
 body :is(code, kbd, samp, pre, pre *) { font-family: ${t.font.mono} !important; background-color: ${c.surface} !important; }
 body :is(p, li, dd, blockquote) { line-height: ${t.leading.body} !important; }
+body *::before, body *::after { color: inherit !important; background-color: transparent !important; background-image: none !important; text-shadow: none !important; }
+body ::placeholder { color: ${c['text-muted']} !important; opacity: 1 !important; }
 body :is(em, i, cite) { font-weight: 700 !important; }
 body :is(input, textarea, select) { background-color: ${c.field} !important; border: 2px solid ${c.border} !important; }
 body :is(button, [role="button"], input[type="submit"], input[type="button"]) { border: 2px solid ${c.border} !important; }
@@ -362,8 +368,7 @@ function chromeTheme() {
     theme: {
       colors: {
         frame: col('surface'), frame_inactive: col('surface'), frame_incognito: col('surface'), frame_incognito_inactive: col('surface'),
-        toolbar: col('canvas'), toolbar_text: col('text'), toolbar_button_icon: col('text'), toolbar_field: col('field'), toolbar_field_text: col('text'),
-        omnibox_background: col('field'), omnibox_text: col('text'),
+        toolbar: col('canvas'), toolbar_text: col('text'), toolbar_button_icon: col('text'),        omnibox_background: col('field'), omnibox_text: col('text'),
         tab_text: col('text'), tab_background_text: col('text-muted'), tab_background_text_inactive: col('text-muted'),
         bookmark_text: col('text'), button_background: col('canvas'),
         ntp_background: col('canvas'), ntp_text: col('text'), ntp_link: col('primary'), ntp_header: col('surface'),
@@ -382,7 +387,7 @@ function extensionManifest() {
     icons: { 128: 'icon.png' },
     action: { default_title: 'Turn Clear Paper on or off for this site', default_icon: { 128: 'icon.png' } },
     background: { service_worker: 'background.js' },
-    permissions: ['storage'],
+    permissions: ['storage', 'activeTab'],
     content_scripts: [{ matches: ['http://*/*', 'https://*/*'], js: ['content.js'], run_at: 'document_start', all_frames: false }],
   };
 }
@@ -431,6 +436,7 @@ function userscript(): string {
 // @license      MIT
 // @match        *://*/*
 // @run-at       document-start
+// @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
@@ -451,7 +457,9 @@ function userscript(): string {
     (document.head || document.documentElement).appendChild(style);
   }
   GM_registerMenuCommand(on ? 'Turn Clear Paper off for this site' : 'Turn Clear Paper on for this site', function () {
-    GM_setValue('sites', on ? sites.filter(function (s) { return s !== host; }) : sites.concat(host));
+    const latest = GM_getValue('sites', []);
+    const isOn = latest.includes(host);
+    GM_setValue('sites', isOn ? latest.filter(function (s) { return s !== host; }) : latest.concat(host));
     location.reload();
   });
 })();

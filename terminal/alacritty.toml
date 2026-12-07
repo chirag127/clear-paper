@@ -11,6 +11,14 @@ cursor = "#1A1713"
 text = "#1A1713"
 background = "#F5E08C"
 
+[colors.search]
+matches = { foreground = "#1A1713", background = "#F5E08C" }
+focused_match = { foreground = "#FAF7F0", background = "#0A3C8C" }
+
+[colors.hints]
+start = { foreground = "#FAF7F0", background = "#0A3C8C" }
+end = { foreground = "#1A1713", background = "#F5E08C" }
+
 [colors.normal]
 black = "#1A1713"
 red = "#891919"

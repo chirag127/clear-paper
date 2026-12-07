@@ -21,11 +21,16 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
         ContinuationPrompt = "$([char]27)[38;2;61;55;47m"
         InlinePrediction = "$([char]27)[38;2;61;55;47m"
         ListPrediction = "$([char]27)[38;2;61;55;47m"
+        ListPredictionSelected = "$([char]27)[48;2;245;224;140;38;2;26;23;19m"
+        ListPredictionTooltip = "$([char]27)[38;2;61;55;47m"
         Selection = "$([char]27)[48;2;245;224;140;38;2;26;23;19m"
     }
-    foreach ($cpKey in @($cpColors.Keys)) { if ($cpSupported -notcontains "$($cpKey)Color") { $cpColors.Remove($cpKey) } }
+    foreach ($cpKey in @($cpColors.Keys)) {
+        $cpProp = if ($cpKey -eq 'Default') { 'DefaultTokenColor' } else { "$($cpKey)Color" }
+        if ($cpSupported -notcontains $cpProp) { $cpColors.Remove($cpKey) }
+    }
     Set-PSReadLineOption -Colors $cpColors
-    Remove-Variable cpSupported, cpColors, cpKey -ErrorAction SilentlyContinue
+    Remove-Variable cpSupported, cpColors, cpKey, cpProp -ErrorAction SilentlyContinue
 }
 if ($PSVersionTable.PSVersion.Major -ge 7 -and $null -ne $PSStyle) {
     $cpStyle = [ordered]@{
@@ -46,11 +51,10 @@ if ($PSVersionTable.PSVersion.Major -ge 7 -and $null -ne $PSStyle) {
         'FileInfo.Executable' = "$([char]27)[38;2;10;87;39m"
     }
     foreach ($cpPath in $cpStyle.Keys) {
-        $cpGroup, $cpName = $cpPath -split '.'
+        $cpGroup, $cpName = $cpPath.Split('.', 2)
         $cpTarget = $PSStyle.$cpGroup
         if ($null -ne $cpTarget -and $cpTarget.PSObject.Properties.Name -contains $cpName) { $cpTarget.$cpName = $cpStyle[$cpPath] }
     }
-    if ($PSStyle.Progress.PSObject.Properties.Name -contains 'View') { $PSStyle.Progress.View = 'Classic' }
     Remove-Variable cpStyle, cpPath, cpGroup, cpName, cpTarget -ErrorAction SilentlyContinue
 }
 # <<< clear-paper <<<
