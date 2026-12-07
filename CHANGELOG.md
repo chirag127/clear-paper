@@ -1,6 +1,17 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.1 (2026-12-08)
+
+- Stricter token validation: rem-only sizes, required font and spacing keys, numeric app settings, unknown groups rejected.
+- Stylelint tests now cover every floor rule.
+- VS Code: unfocused editor selection is now clearly visible; list search matches stay readable on the selected row.
+- Terminals: Alacritty search and hint colours, Kitty tab bar and window borders now meet the contrast floors.
+- Browser: extension toggle works through activeTab; the page style also resets background images, pseudo-elements and placeholders; userscript skips frames.
+- PowerShell: colour block works in 7.x and skips cleanly on older PSReadLine.
+- Style guide and CSS published on GitHub Pages. Pinned CDN link documented.
+- GitHub Actions moved to Node 24 action versions.
+
+## 0.1.0 (2026-12-07)
 
 - First version. One tokens file builds the web CSS, Tailwind config, VS Code theme, PowerShell colours and terminal schemes.
 - Contrast gate: every text pair 7:1 or better, every UI pair 3:1 or better.

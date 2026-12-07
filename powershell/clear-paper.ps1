@@ -1,5 +1,5 @@
 # >>> clear-paper >>>
-# Clear Paper 0.1.0 colours for PSReadLine and $PSStyle. Generated from tokens/tokens.json by npm run build. Do not edit.
+# Clear Paper 0.1.1 colours for PSReadLine and $PSStyle. Generated from tokens/tokens.json by npm run build. Do not edit.
 # Every colour reaches 7:1 or better on the Clear Paper canvas.
 # Only options this PSReadLine and PowerShell version support are set.
 if (Get-Module -ListAvailable -Name PSReadLine) {

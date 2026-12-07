@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Clear Paper",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Light, high-contrast theme for Chromium browsers (Chrome, Edge, Brave, Vivaldi, Opera). Generated from Clear Paper tokens.",
   "icons": {
     "128": "icon.png"
