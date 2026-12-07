@@ -119,6 +119,23 @@ npm run audit -- path/to/page.html   # axe AAA, 48px targets, text spacing, 320p
 npm run hooks   # enable the pre-commit gate
 ```
 
+Requires Node 24 (CI version) for TypeScript type stripping.
+Edit colours only in `tokens/tokens.json` and components only in `web/src/components.css`.
+
+## Project layout
+
+| Path | Role |
+| --- | --- |
+| `tokens/tokens.json` | Single source of truth |
+| `scripts/build.ts` | Generates 23 files; `--check` verifies sync |
+| `scripts/check-contrast.ts` | 7:1 text and 3:1 UI gate |
+| `scripts/audit.ts` | Page audit (axe AAA, 48px, spacing, reflow) |
+| `scripts/serve.ts` | Static server for Playwright tests |
+| `web/src/components.css` | Hand-written components |
+| `stylelint/clear-paper.json` | Shared Stylelint config (no motion) |
+| `tests/unit/`, `tests/a11y/` | Node tests and Playwright axe tests |
+| `okf/` | Durable knowledge notes |
+
 See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
