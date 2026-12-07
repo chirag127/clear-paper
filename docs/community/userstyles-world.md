@@ -1,6 +1,6 @@
 # Draft: DRAFT: Clear Paper UserCSS listing for userstyles.world (not submitted)
 
-Target: userstyles-world. Not submitted. Needs approval first.
+Target: userstyles-world. Not submitted. It needs a manual login and a screenshot of the style installed; see To do by hand.
 
 ## Rules checked
 

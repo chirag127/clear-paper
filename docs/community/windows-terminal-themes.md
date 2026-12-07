@@ -1,6 +1,6 @@
 # Draft: Add Clear Paper light theme
 
-Target: windows-terminal-themes. Not submitted. Needs approval first.
+Target: windows-terminal-themes (atomcorp/themes). Submitted 2026-12-08: https://github.com/atomcorp/themes/pull/116 (open). It links iTerm2 PR 947 and also fixes the trailing comma upstream left in custom-colour-schemes.json.
 
 ## Rules checked
 

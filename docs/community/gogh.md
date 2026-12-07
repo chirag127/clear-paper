@@ -1,6 +1,6 @@
 # Draft: theme: Add Clear Paper
 
-Target: gogh. Not submitted. Needs approval first.
+Target: gogh. Submitted 2026-12-08: https://github.com/Gogh-Co/Gogh/pull/582 (open).
 
 ## Rules checked
 

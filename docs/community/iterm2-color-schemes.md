@@ -1,6 +1,6 @@
 # Draft: Add Clear Paper light theme
 
-Target: iterm2-color-schemes. Not submitted. Needs approval first.
+Target: iterm2-color-schemes. Submitted 2026-12-08: https://github.com/mbadolato/iTerm2-Color-Schemes/pull/947 (open). It changes only schemes/, licenses.yml and CREDITS.md. Upstream AGENTS.md says CI regenerates the README gallery and screenshots, so neither is included.
 
 ## Rules checked
 
