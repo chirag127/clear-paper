@@ -71,7 +71,10 @@ export default {
       },
       "lineHeight": {
         "body": "var(--leading-body)",
-        "heading": "var(--leading-heading)"
+        "heading": "var(--leading-heading)",
+        "code": "var(--leading-code)",
+        "control": "var(--leading-control)",
+        "field": "var(--leading-field)"
       }
     }
   }

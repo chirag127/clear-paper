@@ -55,6 +55,21 @@ function tailwindConfig() {
   return `// ${HEADER}\n// Requires web/clear-paper.css on the page; every value points at its CSS variables.\nexport default ${JSON.stringify(cfg, null, 2)};\n`;
 }
 
+// Plain list of every CSS variable, for agents and the clear-paper skill.
+function tokensMd() {
+  const rows = [...cssVars().matchAll(/^\s*(--[a-z0-9-]+):\s*(.+);$/gm)].map(m => `| \`${m[1]}\` | \`${m[2]}\` |`);
+  return [
+    '# Clear Paper tokens',
+    '',
+    `${HEADER} Use the variable, never the value.`,
+    '',
+    '| Variable | Value |',
+    '| --- | --- |',
+    ...rows,
+    '',
+  ].join('\n');
+}
+
 // ---------- VS Code ----------
 function vscodeTheme() {
   const colors: Record<string, string> = {
@@ -453,6 +468,7 @@ const outputs: Record<string, string> = {
   'browser/userscript/clear-paper.user.js': userscript(),
   'browser/userstyle/clear-paper.user.css': userstyle(),
   'tokens/tokens.css': cssVars(),
+  'tokens/tokens.md': tokensMd(),
   'web/clear-paper.css': clearPaperCss(),
   'web/tailwind.config.mjs': tailwindConfig(),
   'vscode-extension/themes/clear-paper-color-theme.json': `${JSON.stringify(vscodeTheme(), null, 2)}\n`,

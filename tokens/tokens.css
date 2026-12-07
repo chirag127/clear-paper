@@ -44,6 +44,9 @@
   --text-display: 3rem;
   --leading-body: 1.7;
   --leading-heading: 1.3;
+  --leading-code: 1.6;
+  --leading-control: 1.2;
+  --leading-field: 1.4;
   --tracking-body: 0.02em;
   --spacing-word: 0.08em;
   --measure: 65ch;

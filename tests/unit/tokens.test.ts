@@ -31,6 +31,14 @@ test('checker fails a colour below 7:1', () => {
   assert.ok(contrastPairs(weak).some(p => !p.pass && p.fgName === 'text-muted'));
 });
 
+test('tokens.md lists every CSS variable for agents', () => {
+  const css = readFileSync(new URL('tokens/tokens.css', root), 'utf8');
+  const md = readFileSync(new URL('tokens/tokens.md', root), 'utf8');
+  const vars = [...css.matchAll(/^\s*(--[a-z0-9-]+):/gm)].map(m => m[1]);
+  assert.ok(vars.length > 40);
+  assert.deepEqual(vars.filter(v => !md.includes(`\`${v}\``)), []);
+});
+
 test('generated CSS is light only and has no dark mode', () => {
   const css = readFileSync(new URL('web/clear-paper.css', root), 'utf8');
   assert.match(css, /color-scheme: light;/);

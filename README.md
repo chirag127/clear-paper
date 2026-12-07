@@ -111,6 +111,7 @@ The domain and at least one extension may need to be about six months old.
 npm ci
 npm run build   # regenerate every file from tokens.json
 npm test        # contrast, types, lint, unit and axe tests
+npm run audit -- path/to/page.html   # axe AAA, 48px targets, text spacing, 320px reflow
 npm run hooks   # enable the pre-commit gate
 ```
 

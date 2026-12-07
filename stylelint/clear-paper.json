@@ -1,5 +1,5 @@
 {
-  "$comment": "Clear Paper shared rules. Extend from any site: {\"extends\": [\"<path>/clear-paper.json\"]}",
+  "$comment": "Clear Paper shared rules. Extend from any site: {\"extends\": [\"<path>/clear-paper.json\"]}. Fonts, line heights and font shorthands must use tokens. No motion, sticky or fixed positioning, backdrop-filter or light-dark().",
   "rules": {
     "color-no-hex": true,
     "color-named": "never",
@@ -13,7 +13,8 @@
       "lch",
       "oklab",
       "oklch",
-      "color"
+      "color",
+      "light-dark"
     ],
     "unit-disallowed-list": [
       [
@@ -75,6 +76,42 @@
       "user-scalable": [
         "no"
       ]
-    }
+    },
+    "declaration-property-value-allowed-list": {
+      "font-family": [
+        "/^var\\(--font-(body|mono)\\)$/",
+        "inherit"
+      ],
+      "line-height": [
+        "/^var\\(--leading-[a-z0-9-]+\\)$/",
+        "inherit"
+      ],
+      "font": [
+        "/^(?:[0-9]{3} )?var\\(--text-[a-z0-9-]+\\)\\/var\\(--leading-[a-z0-9-]+\\) var\\(--font-(?:body|mono)\\)$/",
+        "inherit"
+      ],
+      "/^(-webkit-|-moz-)?animation$/": [
+        "none"
+      ],
+      "/^(-webkit-|-moz-)?transition$/": [
+        "none"
+      ],
+      "scroll-behavior": [
+        "auto"
+      ],
+      "position": [
+        "static",
+        "relative",
+        "absolute"
+      ]
+    },
+    "property-disallowed-list": [
+      "/^(-webkit-|-moz-)?animation-/",
+      "/^(-webkit-|-moz-)?transition-/",
+      "/backdrop-filter$/"
+    ],
+    "at-rule-disallowed-list": [
+      "/keyframes$/"
+    ]
   }
 }
