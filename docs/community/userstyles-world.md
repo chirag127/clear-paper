@@ -1,6 +1,6 @@
 # Draft: DRAFT: Clear Paper UserCSS listing for userstyles.world (not submitted)
 
-Target: userstyles-world. Not submitted. It needs a manual login and a screenshot of the style installed; see To do by hand.
+Target: userstyles-world. Published 2026-12-08: https://userstyles.world/style/31952/clear-paper (imported from the raw GitHub URL, category global, mirrors source code updates, notes from the draft below).
 
 ## Rules checked
 
