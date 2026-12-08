@@ -14,9 +14,9 @@ Generated from tokens/tokens.json by npm run build. Do not edit. Use the variabl
 | `--color-primary-hover` | `#072B66` |
 | `--color-primary-text` | `#FFFFFF` |
 | `--color-visited` | `#5A2A82` |
-| `--color-success` | `#0A5727` |
-| `--color-warning` | `#763C00` |
-| `--color-error` | `#931B1B` |
+| `--color-success` | `#095225` |
+| `--color-warning` | `#6F3800` |
+| `--color-error` | `#8A1919` |
 | `--color-error-hover` | `#7A1313` |
 | `--color-focus-inner` | `#1A1713` |
 | `--color-focus-outer` | `#FFD21F` |

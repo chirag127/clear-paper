@@ -46,6 +46,8 @@ export function contrastPairs(t: Tokens): PairResult[] {
 
   const termBgs: Record<string, Hex> = { canvas: c.canvas, surface: c.surface, 'term-selection': c['term-selection'] };
   for (const k of ANSI_ORDER) for (const [bg, bgHex] of Object.entries(termBgs)) add('Terminal ANSI', k, t.ansi[k], bg, bgHex, TEXT);
+  // Status and link text can sit inside a yellow editor or terminal selection.
+  for (const fg of ['success', 'warning', 'error', 'primary', 'visited', 'text-muted'] as ColorName[]) add('Selection', fg, c[fg], 'term-selection', c['term-selection'], TEXT);
   // App chrome pairs used by terminal and editor exports (search hits, tab bars, list highlights).
   for (const [fg, bg] of [['text', 'term-selection'], ['canvas', 'primary'], ['text-muted', 'surface'], ['primary-text', 'primary']] as [ColorName, ColorName][]) {
     add('App chrome', fg, c[fg], bg, c[bg], TEXT);

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Clear Paper Firefox Theme",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Light, high-contrast Firefox theme. Generated from Clear Paper tokens.",
   "browser_specific_settings": {
     "gecko": {

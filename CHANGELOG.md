@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-08)
+
+- Success, warning and error are slightly darker (#095225, #6F3800, #8A1919) so they reach 7:1 on the yellow selection too, not only on the page. The contrast gate now checks status and link colours on the selection.
+
 ## 0.2.0 (2026-12-08)
 
 - New: Clear Paper Icons, a light file icon theme. Each file type is a solid colour badge with a bold white label (TS, PY, MD and more), so it reads by text, not colour alone. Coloured folders for src, tests, docs, scripts, config, assets, build and repos. Open folders are outlines, closed folders are solid.

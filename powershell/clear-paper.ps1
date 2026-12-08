@@ -1,5 +1,5 @@
 # >>> clear-paper >>>
-# Clear Paper 0.2.0 colours for PSReadLine and $PSStyle. Generated from tokens/tokens.json by npm run build. Do not edit.
+# Clear Paper 0.2.1 colours for PSReadLine and $PSStyle. Generated from tokens/tokens.json by npm run build. Do not edit.
 # Every colour reaches 7:1 or better on the Clear Paper canvas.
 # Only options this PSReadLine and PowerShell version support are set.
 if (Get-Module -ListAvailable -Name PSReadLine) {
@@ -16,7 +16,7 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
         Operator = "$([char]27)[38;2;61;55;47m"
         Type = "$([char]27)[38;2;0;77;97m"
         Member = "$([char]27)[38;2;26;23;19m"
-        Error = "$([char]27)[38;2;147;27;27m"
+        Error = "$([char]27)[38;2;138;25;25m"
         Emphasis = "$([char]27)[38;2;10;60;140m"
         ContinuationPrompt = "$([char]27)[38;2;61;55;47m"
         InlinePrediction = "$([char]27)[38;2;61;55;47m"
@@ -36,19 +36,19 @@ if ($PSVersionTable.PSVersion.Major -ge 7 -and $null -ne $PSStyle) {
     $cpStyle = [ordered]@{
         'Formatting.FormatAccent' = "$([char]27)[38;2;10;60;140m"
         'Formatting.TableHeader' = "$([char]27)[38;2;10;60;140m"
-        'Formatting.ErrorAccent' = "$([char]27)[38;2;147;27;27m"
-        'Formatting.Error' = "$([char]27)[38;2;147;27;27m"
-        'Formatting.Warning' = "$([char]27)[38;2;118;60;0m"
+        'Formatting.ErrorAccent' = "$([char]27)[38;2;138;25;25m"
+        'Formatting.Error' = "$([char]27)[38;2;138;25;25m"
+        'Formatting.Warning' = "$([char]27)[38;2;111;56;0m"
         'Formatting.Verbose' = "$([char]27)[38;2;61;55;47m"
         'Formatting.Debug' = "$([char]27)[38;2;61;55;47m"
         'Formatting.CustomTableHeaderLabel' = "$([char]27)[38;2;61;55;47m"
         'Formatting.FeedbackName' = "$([char]27)[38;2;10;60;140m"
         'Formatting.FeedbackText' = "$([char]27)[38;2;26;23;19m"
-        'Formatting.FeedbackAction' = "$([char]27)[38;2;10;87;39m"
+        'Formatting.FeedbackAction' = "$([char]27)[38;2;9;82;37m"
         'Progress.Style' = "$([char]27)[38;2;10;60;140m"
         'FileInfo.Directory' = "$([char]27)[38;2;10;60;140m"
         'FileInfo.SymbolicLink' = "$([char]27)[38;2;0;77;97m"
-        'FileInfo.Executable' = "$([char]27)[38;2;10;87;39m"
+        'FileInfo.Executable' = "$([char]27)[38;2;9;82;37m"
     }
     foreach ($cpPath in $cpStyle.Keys) {
         $cpGroup, $cpName = $cpPath.Split('.', 2)

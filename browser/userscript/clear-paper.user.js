@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clear Paper
 // @namespace    https://github.com/chirag127/clear-paper
-// @version      0.2.0
+// @version      0.2.1
 // @description  Light, high-contrast reading style for the sites you choose. Use the menu command to turn it on or off per site.
 // @license      MIT
 // @match        *://*/*
