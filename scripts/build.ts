@@ -563,8 +563,10 @@ function userstyle(): string {
 @namespace      github.com/chirag127/clear-paper
 @version        ${t.version}
 @description    Light, high-contrast reading style. Turn it off per site in Stylus.
+@author         Chirag Singhal (https://github.com/chirag127)
 @license        MIT
 @homepageURL    https://github.com/chirag127/clear-paper
+@supportURL     https://github.com/chirag127/clear-paper
 @preprocessor   default
 ==/UserStyle== */
 /* ${HEADER} */
