@@ -27,6 +27,39 @@ for (const path of PAGES) {
       expect(results.violations.map(v => v.id)).toEqual([]);
     });
 
+    // WCAG 2.2 SC 1.4.8 (AAA): no more than 80 characters per line of body text.
+    test('body paragraphs stay at 80 characters per line or fewer', async ({ page }) => {
+      await page.setViewportSize({ width: 1600, height: 900 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const longest = await page.evaluate(() => {
+        let max = 0;
+        for (const p of document.querySelectorAll('main p')) {
+          const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+          const lines: string[] = [];
+          let top: number | null = null, cur = '';
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            const s = n.textContent ?? '';
+            for (let i = 0; i < s.length; i++) {
+              const r = document.createRange();
+              r.setStart(n, i);
+              r.setEnd(n, i + 1);
+              const rect = r.getClientRects()[0];
+              if (rect && (top === null || Math.abs(rect.top - top) > 5)) {
+                if (cur) lines.push(cur);
+                cur = '';
+                top = rect.top;
+              }
+              cur += s[i];
+            }
+          }
+          for (const l of lines) max = Math.max(max, l.trim().length);
+        }
+        return max;
+      });
+      expect(longest).toBeLessThanOrEqual(80);
+    });
+
     test('reflows at 400% zoom (320 CSS px) with no sideways scroll', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(path);

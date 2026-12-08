@@ -52,7 +52,7 @@ Generated from tokens/tokens.json by npm run build. Do not edit. Use the variabl
 | `--leading-field` | `1.4` |
 | `--tracking-body` | `0.02em` |
 | `--spacing-word` | `0.08em` |
-| `--measure` | `65ch` |
+| `--measure` | `56ch` |
 | `--page-width` | `72ch` |
 | `--space-1` | `0.5rem` |
 | `--space-2` | `1rem` |
