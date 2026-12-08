@@ -3,6 +3,7 @@
 import { fileURLToPath } from 'node:url';
 import { formatRatio, type Hex, ratio } from './lib/color.ts';
 import { ANSI_ORDER, type ColorName, loadTokens, type Tokens } from './lib/tokens.ts';
+import { ICON_COLORS, iconHex } from './lib/icons.ts';
 
 const TEXT = 7;
 const UI = 3;
@@ -56,6 +57,12 @@ export function contrastPairs(t: Tokens): PairResult[] {
     return `#${f.map((v, i) => Math.round(v * alpha + (b[i] ?? 0) * (1 - alpha)).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
   };
   for (const bg of ['canvas', 'surface'] as ColorName[]) add('UI parts', 'scrollbar (border 80%)', blend(c.border, 0xcc / 255, c[bg]), bg, c[bg], UI);
+  // File icon theme: each badge needs 3:1 on the sidebar and editor tabs, and its white label 7:1.
+  const ih = iconHex(t);
+  for (const k of ICON_COLORS) {
+    for (const bg of ['canvas', 'surface'] as ColorName[]) add('Icons', `icon ${k}`, ih[k], bg, c[bg], UI);
+    add('Icons', 'icon label (white)', c['primary-text'], `icon ${k}`, ih[k], TEXT);
+  }
   return out;
 }
 

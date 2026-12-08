@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-08)
+
+- New: Clear Paper Icons, a light file icon theme. Each file type is a solid colour badge with a bold white label (TS, PY, MD and more), so it reads by text, not colour alone. Coloured folders for src, tests, docs, scripts, config, assets, build and repos. Open folders are outlines, closed folders are solid.
+- New: Clear Paper Icons Mono, the same icons in one dark colour.
+- Colour theme now sets about 230 more keys: git submodule, renamed and staged files, symbol icons in Outline and suggestions, source control graph, tests, coverage, debug, breakpoints, problems, light bulbs, minimap, merge conflicts, notebooks, terminal command marks, inlay hints, bracket pairs, sticky scroll and status bar items.
+- Contrast gate now checks every icon colour (3:1) and every icon label (7:1).
+
 ## 0.1.2 (2026-12-08)
 
 - VS Code: inline code in Markdown views (extension pages, README previews, hovers) was dark text on a dark blue box. It now uses the surface colour, 15:1.

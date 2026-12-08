@@ -2,7 +2,7 @@
   "name": "clear-paper",
   "displayName": "Clear Paper",
   "description": "A light, high-contrast colour theme. Text colours are measured at 7:1 or better (WCAG AAA) against the background.",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "publisher": "Chiragsinghal",
   "author": {
     "name": "Chirag Singhal",
@@ -42,6 +42,18 @@
         "label": "Clear Paper",
         "uiTheme": "hc-light",
         "path": "./themes/clear-paper-color-theme.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "clear-paper-icons",
+        "label": "Clear Paper Icons",
+        "path": "./themes/clear-paper-icon-theme.json"
+      },
+      {
+        "id": "clear-paper-icons-mono",
+        "label": "Clear Paper Icons Mono",
+        "path": "./themes/clear-paper-icon-theme-mono.json"
       }
     ]
   }

@@ -6,6 +6,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rgb } from './lib/color.ts';
 import { ANSI_ORDER, type AnsiName, type ColorName, loadTokens, root } from './lib/tokens.ts';
+import { iconTheme } from './lib/icons.ts';
 
 const t = loadTokens();
 const c = t.color;
@@ -165,6 +166,90 @@ function vscodeTheme() {
   const ansiName = (k: string): string => `terminal.ansi${k[0].toUpperCase()}${k.slice(1)}`;
   for (const k of ANSI_ORDER) colors[ansiName(k)] = a[k];
 
+  // Small icons and decorations that a colour theme can tint. Each one also has a shape or letter.
+  const e = t.editor;
+  const W = c['primary-text'];
+  Object.assign(colors, {
+    'gitDecoration.submoduleResourceForeground': s.type, 'gitDecoration.renamedResourceForeground': s.keyword,
+    'gitDecoration.stageModifiedResourceForeground': c.primary, 'gitDecoration.stageDeletedResourceForeground': c.error,
+    'symbolIcon.classForeground': s.type, 'symbolIcon.structForeground': s.type, 'symbolIcon.interfaceForeground': s.type, 'symbolIcon.enumeratorForeground': s.type, 'symbolIcon.typeParameterForeground': s.type,
+    'symbolIcon.functionForeground': s.function, 'symbolIcon.methodForeground': s.function, 'symbolIcon.constructorForeground': s.function,
+    'symbolIcon.keywordForeground': s.keyword, 'symbolIcon.moduleForeground': s.keyword, 'symbolIcon.namespaceForeground': s.keyword, 'symbolIcon.packageForeground': s.keyword,
+    'symbolIcon.stringForeground': s.string, 'symbolIcon.textForeground': s.string,
+    'symbolIcon.numberForeground': s.number, 'symbolIcon.booleanForeground': s.number, 'symbolIcon.nullForeground': s.number, 'symbolIcon.constantForeground': s.number, 'symbolIcon.enumeratorMemberForeground': s.number,
+    'symbolIcon.variableForeground': s.attribute, 'symbolIcon.fieldForeground': s.attribute, 'symbolIcon.propertyForeground': s.attribute, 'symbolIcon.keyForeground': s.attribute,
+    'symbolIcon.operatorForeground': s.operator, 'symbolIcon.snippetForeground': s.comment, 'symbolIcon.eventForeground': c.warning,
+    'symbolIcon.referenceForeground': c['text-muted'], 'symbolIcon.unitForeground': c['text-muted'], 'symbolIcon.colorForeground': c['text-muted'], 'symbolIcon.arrayForeground': c['text-muted'], 'symbolIcon.objectForeground': c['text-muted'],
+    'symbolIcon.fileForeground': c.text, 'symbolIcon.folderForeground': c.text,
+    'editorSuggestWidget.selectedIconForeground': W, 'list.inactiveSelectionIconForeground': c.text,
+    'charts.foreground': c.text, 'charts.lines': c.border, 'charts.red': c.error, 'charts.blue': c.primary, 'charts.green': c.success,
+    'charts.orange': c.warning, 'charts.yellow': s.comment, 'charts.purple': s.keyword,
+    'scmGraph.foreground1': c.primary, 'scmGraph.foreground2': c.success, 'scmGraph.foreground3': s.keyword, 'scmGraph.foreground4': c.warning, 'scmGraph.foreground5': s.type,
+    'scmGraph.historyItemRefColor': c.primary, 'scmGraph.historyItemRemoteRefColor': s.keyword, 'scmGraph.historyItemBaseRefColor': s.type,
+    'scmGraph.historyItemHoverLabelForeground': W, 'scmGraph.historyItemHoverDefaultLabelForeground': c.text, 'scmGraph.historyItemHoverDefaultLabelBackground': c.surface,
+    'scmGraph.historyItemHoverAdditionsForeground': c.success, 'scmGraph.historyItemHoverDeletionsForeground': c.error,
+    'testing.iconPassed': c.success, 'testing.iconFailed': c.error, 'testing.iconErrored': c.error, 'testing.iconQueued': c.warning,
+    'testing.iconUnset': c['text-muted'], 'testing.iconSkipped': c['text-muted'], 'testing.runAction': c.success,
+    'testing.iconPassed.retired': c.border, 'testing.iconFailed.retired': c.border, 'testing.iconErrored.retired': c.border, 'testing.iconQueued.retired': c.border, 'testing.iconUnset.retired': c.border, 'testing.iconSkipped.retired': c.border,
+    'testing.peekBorder': c.error, 'testing.messagePeekBorder': c.primary, 'testing.peekHeaderBackground': c.surface, 'testing.messagePeekHeaderBackground': c.surface,
+    'testing.coveredBackground': e['diff-inserted'], 'testing.uncoveredBackground': e['diff-removed'], 'testing.coveredBorder': c.success, 'testing.uncoveredBorder': c.error,
+    'testing.coveredGutterBackground': c.success, 'testing.uncoveredGutterBackground': c.error, 'testing.uncoveredBranchBackground': c.error,
+    'testing.coverCountBadgeBackground': c.primary, 'testing.coverCountBadgeForeground': W,
+    'testing.message.error.badgeBackground': c.error, 'testing.message.error.badgeBorder': c.error, 'testing.message.error.badgeForeground': W,
+    'debugIcon.breakpointForeground': c.error, 'debugIcon.breakpointDisabledForeground': c['text-muted'], 'debugIcon.breakpointUnverifiedForeground': c.border,
+    'debugIcon.breakpointCurrentStackframeForeground': c.warning, 'debugIcon.breakpointStackframeForeground': c.success,
+    'debugIcon.startForeground': c.success, 'debugIcon.continueForeground': c.success, 'debugIcon.restartForeground': c.success, 'debugIcon.pauseForeground': c.warning,
+    'debugIcon.stopForeground': c.error, 'debugIcon.disconnectForeground': c.error,
+    'debugIcon.stepOverForeground': c.primary, 'debugIcon.stepIntoForeground': c.primary, 'debugIcon.stepOutForeground': c.primary, 'debugIcon.stepBackForeground': c.primary, 'debugIcon.reverseContinueForeground': c.primary,
+    'debugToolBar.background': c.surface, 'debugToolBar.border': c.border,
+    'debugTokenExpression.name': s.keyword, 'debugTokenExpression.value': c.text, 'debugTokenExpression.string': s.string, 'debugTokenExpression.boolean': s.number,
+    'debugTokenExpression.number': s.number, 'debugTokenExpression.error': c.error, 'debugTokenExpression.type': s.type,
+    'debugConsole.infoForeground': c.primary, 'debugConsole.warningForeground': c.warning, 'debugConsole.errorForeground': c.error, 'debugConsole.sourceForeground': c['text-muted'],
+    'editor.stackFrameHighlightBackground': e['find-match'], 'editor.focusedStackFrameHighlightBackground': c['term-selection'],
+    'problemsErrorIcon.foreground': c.error, 'problemsWarningIcon.foreground': c.warning, 'problemsInfoIcon.foreground': c.primary,
+    'editorLightBulb.foreground': c.warning, 'editorLightBulbAutoFix.foreground': c.primary, 'editorLightBulbAi.foreground': s.keyword,
+    'editorOverviewRuler.errorForeground': c.error, 'editorOverviewRuler.warningForeground': c.warning, 'editorOverviewRuler.infoForeground': c.primary,
+    'editorOverviewRuler.addedForeground': c.success, 'editorOverviewRuler.modifiedForeground': c.primary, 'editorOverviewRuler.deletedForeground': c.error,
+    'editorOverviewRuler.findMatchForeground': c.warning, 'editorOverviewRuler.border': c.border,
+    'editorOverviewRuler.currentContentForeground': c.success, 'editorOverviewRuler.incomingContentForeground': c.primary, 'editorOverviewRuler.commonContentForeground': c.border,
+    'minimap.background': c.canvas, 'minimap.errorHighlight': c.error, 'minimap.warningHighlight': c.warning, 'minimap.infoHighlight': c.primary,
+    'minimap.findMatchHighlight': c.warning, 'minimap.selectionHighlight': c.primary, 'minimap.selectionOccurrenceHighlight': c.border,
+    'minimapGutter.addedBackground': c.success, 'minimapGutter.modifiedBackground': c.primary, 'minimapGutter.deletedBackground': c.error,
+    'minimapSlider.background': `${c.border}99`, 'minimapSlider.hoverBackground': `${c.border}CC`, 'minimapSlider.activeBackground': c.text,
+    'merge.currentHeaderBackground': e['diff-inserted'], 'merge.currentContentBackground': e['diff-inserted'], 'merge.incomingHeaderBackground': e['find-match'],
+    'merge.incomingContentBackground': e['find-match'], 'merge.commonHeaderBackground': c.surface, 'merge.commonContentBackground': c.surface, 'merge.border': c.border,
+    'notebook.editorBackground': c.canvas, 'notebook.cellEditorBackground': c.field, 'notebook.cellBorderColor': c.border, 'notebook.focusedCellBorder': c['focus-inner'],
+    'notebook.focusedEditorBorder': c['focus-inner'], 'notebook.inactiveFocusedCellBorder': c.border, 'notebook.selectedCellBorder': c.primary, 'notebook.inactiveSelectedCellBorder': c.primary,
+    'notebook.cellHoverBackground': c.surface, 'notebook.focusedCellBackground': c.surface, 'notebook.selectedCellBackground': c.surface,
+    'notebook.outputContainerBackgroundColor': c.surface, 'notebook.outputContainerBorderColor': c.border, 'notebook.cellInsertionIndicator': c.primary,
+    'notebook.cellToolbarSeparator': c.border, 'notebook.cellStatusBarItemHoverBackground': c.canvas, 'notebook.symbolHighlightBackground': e['find-match'],
+    'notebookStatusSuccessIcon.foreground': c.success, 'notebookStatusErrorIcon.foreground': c.error, 'notebookStatusRunningIcon.foreground': c.primary,
+    'terminalCommandDecoration.defaultBackground': c.border, 'terminalCommandDecoration.successBackground': c.success, 'terminalCommandDecoration.errorBackground': c.error,
+    'terminalOverviewRuler.cursorForeground': c.text, 'terminalOverviewRuler.findMatchForeground': c.warning,
+    'editorInlayHint.background': c.surface, 'editorInlayHint.typeBackground': c.surface, 'editorInlayHint.parameterBackground': c.surface,
+    'editorInlayHint.foreground': c['text-muted'], 'editorInlayHint.typeForeground': c['text-muted'], 'editorInlayHint.parameterForeground': c['text-muted'],
+    'editorGhostText.foreground': c['text-muted'], 'editorGhostText.border': c.border, 'editorCodeLens.foreground': c['text-muted'],
+    'editorUnnecessaryCode.opacity': '#000000FF', 'editorUnnecessaryCode.border': c.border,
+    'editorBracketHighlight.foreground1': c.text, 'editorBracketHighlight.foreground2': s.keyword, 'editorBracketHighlight.foreground3': s.type,
+    'editorBracketHighlight.foreground4': c.primary, 'editorBracketHighlight.foreground5': s.number, 'editorBracketHighlight.foreground6': s.comment,
+    'editorBracketHighlight.unexpectedBracket.foreground': s.invalid,
+    'editorIndentGuide.background2': c.border, 'editorIndentGuide.background3': c.border, 'editorIndentGuide.background4': c.border, 'editorIndentGuide.background5': c.border, 'editorIndentGuide.background6': c.border,
+    'editorIndentGuide.activeBackground2': c.text, 'editorIndentGuide.activeBackground3': c.text, 'editorIndentGuide.activeBackground4': c.text, 'editorIndentGuide.activeBackground5': c.text, 'editorIndentGuide.activeBackground6': c.text,
+    'editorStickyScroll.background': c.surface, 'editorStickyScrollGutter.background': c.surface, 'editorStickyScrollHover.background': c.canvas,
+    'editorStickyScroll.border': c.border, 'editorStickyScroll.shadow': c.border,
+    'statusBarItem.errorBackground': c.error, 'statusBarItem.errorForeground': W, 'statusBarItem.errorHoverBackground': c['error-hover'], 'statusBarItem.errorHoverForeground': W,
+    'statusBarItem.warningBackground': c.warning, 'statusBarItem.warningForeground': W, 'statusBarItem.warningHoverForeground': W,
+    'statusBarItem.prominentBackground': c.primary, 'statusBarItem.prominentForeground': W, 'statusBarItem.prominentHoverBackground': c['primary-hover'],
+    'statusBarItem.remoteHoverBackground': c['primary-hover'], 'statusBarItem.remoteHoverForeground': W, 'statusBarItem.offlineBackground': c.warning, 'statusBarItem.offlineForeground': W,
+    'statusBarItem.hoverBackground': c.canvas, 'statusBarItem.hoverForeground': c.text, 'statusBarItem.compactHoverBackground': c.canvas,
+    'statusBarItem.activeBackground': c['term-selection'], 'statusBarItem.focusBorder': c['focus-inner'],
+    'list.deemphasizedForeground': c['text-muted'], 'list.invalidItemForeground': c.error, 'list.filterMatchBackground': e['find-match'],
+    'editorGutter.foldingControlForeground': c.text, 'editorLink.activeForeground': c.primary, 'toolbar.hoverBackground': c.canvas, 'settings.modifiedItemIndicator': c.primary,
+    'keybindingLabel.background': c.field, 'keybindingLabel.foreground': c.text, 'keybindingLabel.border': c.border, 'keybindingLabel.bottomBorder': c.border,
+    'extensionButton.prominentBackground': c.primary, 'extensionButton.prominentForeground': W, 'extensionBadge.remoteBackground': c.primary, 'extensionBadge.remoteForeground': W,
+    'commandCenter.background': c.field, 'commandCenter.foreground': c.text, 'commandCenter.border': c.border,
+  });
+
   const rule = (scope: string[], foreground: string, fontStyle = '') => ({ scope, settings: fontStyle ? { foreground, fontStyle } : { foreground } });
   const tokenColors = [
     { settings: { foreground: c.text, background: c.canvas } },
@@ -228,6 +313,11 @@ function vscodePackage() {
   const path = new URL('vscode-extension/package.json', root);
   const pkg = JSON.parse(readFileSync(path, 'utf8'));
   pkg.version = t.version;
+  pkg.categories = ['Themes'];
+  pkg.contributes.iconThemes = [
+    { id: 'clear-paper-icons', label: 'Clear Paper Icons', path: './themes/clear-paper-icon-theme.json' },
+    { id: 'clear-paper-icons-mono', label: 'Clear Paper Icons Mono', path: './themes/clear-paper-icon-theme-mono.json' },
+  ];
   return `${JSON.stringify(pkg, null, 2)}\n`;
 }
 
@@ -505,7 +595,15 @@ function firefoxTheme() {
 }
 
 // ---------- Write ----------
+const icons = iconTheme(t, false);
+const iconsMono = iconTheme(t, true);
 const outputs: Record<string, string> = {
+  ...icons.svgs,
+  ...iconsMono.svgs,
+  'vscode-extension/themes/clear-paper-icon-theme.json': `${JSON.stringify(icons.theme, null, 2)}
+`,
+  'vscode-extension/themes/clear-paper-icon-theme-mono.json': `${JSON.stringify(iconsMono.theme, null, 2)}
+`,
   'browser/chromium-theme/manifest.json': `${JSON.stringify(chromeTheme(), null, 2)}\n`,
   'browser/firefox-theme/manifest.json': `${JSON.stringify(firefoxTheme(), null, 2)}
 `,

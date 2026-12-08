@@ -1,6 +1,6 @@
 {
   "name": "clear-paper",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Clear Paper: a light, high-contrast design system. One tokens file builds the CSS, VS Code theme and terminal schemes.",
   "license": "MIT",
   "type": "module",

@@ -19,6 +19,12 @@ The full measured contrast table is in [docs/contrast.md](https://github.com/chi
 3. Select Install.
 4. Run "Preferences: Color Theme" and pick "Clear Paper".
 
+## File icons
+
+Run "Preferences: File Icon Theme" and pick "Clear Paper Icons", or "Clear Paper Icons Mono" for one colour.
+Each file icon is a badge with a short label, so it is readable without colour.
+Activity Bar and toolbar icons are always one colour in VS Code; Clear Paper makes them dark and high contrast.
+
 ## Suggested settings
 
 See `settings.recommended.json` in the project repository.
