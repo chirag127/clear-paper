@@ -7,9 +7,10 @@ export type IconColor = 'blue' | 'plum' | 'green' | 'red' | 'olive' | 'teal' | '
 export const ICON_COLORS: readonly IconColor[] = ['blue', 'plum', 'green', 'red', 'olive', 'teal', 'neutral'];
 
 export function iconHex(t: Tokens): Record<IconColor, string> {
+  const c = t.color;
   return {
-    blue: t.color.primary, plum: t.syntax.keyword, green: t.color.success, red: t.color.error,
-    olive: t.syntax.comment, teal: t.syntax.type, neutral: t.color['text-muted'],
+    blue: c['link-hover'], plum: t.syntax.keyword, green: c.success, red: c.destructive,
+    olive: c.warning, teal: t.syntax.type, neutral: c['muted-foreground'],
   };
 }
 
@@ -80,7 +81,7 @@ export const FOLDER_ICONS: FolderIcon[] = [
   { id: 'repos', color: 'blue', names: ['repos', 'packages', 'apps'] },
 ];
 
-const FONT = `'Atkinson Hyperlegible', Verdana, Arial, sans-serif`;
+const FONT = `'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, Arial, sans-serif`;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function fileSvg(label: string, fill: string): string {

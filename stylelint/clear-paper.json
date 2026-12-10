@@ -1,5 +1,5 @@
 {
-  "$comment": "Clear Paper shared rules. Extend from any site: {\"extends\": [\"<path>/clear-paper.json\"]}. Fonts, line heights and font shorthands must use tokens. No motion, sticky or fixed positioning, backdrop-filter or light-dark().",
+  "$comment": "Clear Paper 0.3 shared rules. Extend from any site: {\"extends\": [\"<path>/clear-paper.json\"]}. No colour literals (use the theme variables). Fonts, sizes and line heights use tokens. Motion is allowed only with --duration-fast or --duration-base and --ease-standard. Sticky is allowed (header, table headers); fixed positioning, backdrop-filter, smooth scrolling and light-dark() are not.",
   "rules": {
     "color-no-hex": true,
     "color-named": "never",
@@ -75,6 +75,9 @@
       ],
       "user-scalable": [
         "no"
+      ],
+      "/^(-webkit-|-moz-)?(transition|animation)$/": [
+        "/(^|[\\s,(])-?\\d*\\.?\\d+m?s(?![a-z-])/"
       ]
     },
     "declaration-property-value-allowed-list": {
@@ -82,11 +85,13 @@
         "/^var\\(--text-[a-z0-9-]+\\)$/",
         "inherit",
         "100%",
+        "112.5%",
         "125%",
+        "137.5%",
         "150%"
       ],
       "font-family": [
-        "/^var\\(--font-(body|mono)\\)$/",
+        "/^var\\(--font-(text|code|sans|mono|heading)\\)$/",
         "inherit"
       ],
       "line-height": [
@@ -94,14 +99,24 @@
         "inherit"
       ],
       "font": [
-        "/^(?:[0-9]{3} )?var\\(--text-[a-z0-9-]+\\)\\/var\\(--leading-[a-z0-9-]+\\) var\\(--font-(?:body|mono)\\)$/",
+        "/^(?:[0-9]{3} )?var\\(--text-[a-z0-9-]+\\)\\/var\\(--leading-[a-z0-9-]+\\) var\\(--font-(?:text|code|sans|mono|heading)\\)$/",
         "inherit"
       ],
-      "/^(-webkit-|-moz-)?animation$/": [
-        "none"
+      "/^(-webkit-|-moz-)?(transition|animation)$/": [
+        "none",
+        "/var\\(--duration-(fast|base)\\)/"
       ],
-      "/^(-webkit-|-moz-)?transition$/": [
-        "none"
+      "/^(-webkit-|-moz-)?(transition|animation)-duration$/": [
+        "/^var\\(--duration-(fast|base)\\)$/",
+        "0.01ms",
+        "0s"
+      ],
+      "/^(-webkit-|-moz-)?(transition|animation)-delay$/": [
+        "/^var\\(--duration-(fast|base)\\)$/",
+        "0s"
+      ],
+      "/^(-webkit-|-moz-)?(transition|animation)-timing-function$/": [
+        "/^var\\(--ease-[a-z0-9-]+\\)$/"
       ],
       "scroll-behavior": [
         "auto"
@@ -109,16 +124,12 @@
       "position": [
         "static",
         "relative",
-        "absolute"
+        "absolute",
+        "sticky"
       ]
     },
     "property-disallowed-list": [
-      "/^(-webkit-|-moz-)?animation-/",
-      "/^(-webkit-|-moz-)?transition-/",
       "/backdrop-filter$/"
-    ],
-    "at-rule-disallowed-list": [
-      "/keyframes$/"
     ]
   }
 }

@@ -1,16 +1,23 @@
 {
-  "$comment": "Sites must use Clear Paper variables. No colour literals and no px font sizes outside the generated stylesheet.",
+  "$comment": "Sites must use Clear Paper variables. No colour literals and no px font sizes outside the generated stylesheets. The showcase has its own lint.",
   "extends": [
     "./stylelint/clear-paper.json"
   ],
   "ignoreFiles": [
     "web/clear-paper.css",
     "web/clear-paper.source-zip.css",
+    "web/shadcn-theme.css",
+    "web/starlight-theme.css",
+    "web/basecoat-theme.css",
+    "web/tailwind-theme.css",
     "tokens/tokens.css",
-    "node_modules/**",
+    "**/node_modules/**",
     "dist/**",
     "test-results/**",
     "playwright-report/**",
-    "browser/**"
+    "browser/**",
+    "showcase/**",
+    "react/**",
+    "lab/**"
   ]
 }

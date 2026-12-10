@@ -25,6 +25,13 @@ export function ratio(a: Hex, b: Hex): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
+// Blends `fg` at `alpha` (0..1) over an opaque `bg`, like a translucent fill on a page.
+export function mix(fg: Hex, alpha: number, bg: Hex): Hex {
+  const f = rgb(fg);
+  const b = rgb(bg);
+  return `#${f.map((v, i) => Math.round(v * alpha + (b[i] ?? 0) * (1 - alpha)).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
 // Ratios are truncated, not rounded, so 6.996 never displays as 7.00.
 export function formatRatio(r: number): string {
   return `${(Math.floor(r * 100) / 100).toFixed(2)}:1`;

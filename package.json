@@ -1,7 +1,7 @@
 {
   "name": "clear-paper",
-  "version": "0.2.1",
-  "description": "Clear Paper: a light, high-contrast design system. One tokens file builds the CSS, VS Code theme and terminal schemes.",
+  "version": "0.3.0",
+  "description": "Clear Paper: a warm, light-only theme for shadcn/ui, Astro Starlight and Basecoat. One tokens file builds the web themes, ECharts theme, VS Code theme and terminal schemes. Text 4.5:1, controls and focus 3:1.",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -11,6 +11,11 @@
   },
   "files": [
     "web/clear-paper.css",
+    "web/shadcn-theme.css",
+    "web/starlight-theme.css",
+    "web/basecoat-theme.css",
+    "web/echarts-theme.js",
+    "web/echarts-theme.json",
     "tokens/tokens.css",
     "tokens/tokens.json",
     "tokens/tokens.md",
