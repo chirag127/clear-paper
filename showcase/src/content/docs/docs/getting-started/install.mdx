@@ -1,0 +1,145 @@
+---
+title: Install for shadcn/ui
+description: Add the Clear Paper light theme to a shadcn/ui project using Tailwind CSS 4 and React 19.
+sidebar:
+  label: shadcn/ui
+  order: 1
+---
+
+import { Aside, FileTree, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Clear Paper 0.3 uses the exact shadcn/ui CSS variable names (`--background`, `--foreground`, `--primary`, `--input`, `--ring`, `--sidebar-*`, and `--chart-1` through `--chart-5`), plus semantic tokens for links, status colors, text selection, and a sixth chart color.
+
+## Prerequisites
+
+- React 19 and Tailwind CSS 4 (`tailwindcss` 4.3+ with `@tailwindcss/vite` or PostCSS).
+- Components generated with shadcn CLI 4 (`npx shadcn@latest init` or `shadcn add`).
+
+## Setup steps
+
+<Steps>
+
+1. **Install the fonts**
+
+   Clear Paper uses **Atkinson Hyperlegible Next** for body text and **Atkinson Hyperlegible Mono** for code. Self-hosting with `@fontsource-variable` avoids third-party font requests and keeps variable weights sharp at every zoom level.
+
+   <Tabs>
+     <TabItem label="Self-hosted (recommended)">
+       ```sh
+       npm install @fontsource-variable/atkinson-hyperlegible-next @fontsource-variable/atkinson-hyperlegible-mono
+       ```
+     </TabItem>
+     <TabItem label="Google Fonts fallback">
+       Add this `<link>` inside `<head>` if you cannot bundle font files:
+
+       ```html
+       <link
+         rel="stylesheet"
+         href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@200..800&family=Atkinson+Hyperlegible+Mono:wght@200..800&display=swap"
+       />
+       ```
+     </TabItem>
+   </Tabs>
+
+2. **Copy `web/shadcn-theme.css` into your project**
+
+   Place `shadcn-theme.css` beside your global stylesheet (or import it directly if you use Clear Paper in a monorepo).
+
+   <FileTree>
+   - public/
+     - cp-init.js
+   - src/
+     - styles/
+       - globals.css
+       - shadcn-theme.css
+     - components/
+       - ui/
+         - button.tsx
+         - card.tsx
+       - cp/
+         - TextSizeControl.tsx
+   </FileTree>
+
+3. **Import the theme in `globals.css`**
+
+   Import `shadcn-theme.css` after `tailwindcss`. Disable Tailwind's `dark:` variant so stock shadcn dark classes never activate, even when the operating system requests dark mode.
+
+   ```css
+   @import "tailwindcss";
+   @import "tw-animate-css";
+   @import "shadcn/tailwind.css";
+   @import "@fontsource-variable/atkinson-hyperlegible-next";
+   @import "@fontsource-variable/atkinson-hyperlegible-mono";
+   @import "./shadcn-theme.css";
+
+   /* Light only: point the dark variant at a class that is never applied. */
+   @custom-variant dark (&:is(.cp-dark-variant-disabled *));
+   ```
+
+4. **Remove any `.dark` token block**
+
+   Delete the default `.dark { ... }` block that `shadcn init` writes into `globals.css`. Also set `<html lang="en" data-theme="light">` and `<meta name="color-scheme" content="light" />` in your root document.
+
+5. **Add pre-paint text sizing (`cp-init.js`)**
+
+   Place `cp-init.js` in `public/` and load it as a blocking `<script src="/cp-init.js"></script>` in `<head>`. It reads `localStorage` key `cp-text-size` (`100`, `112.5`, `125`, `137.5`, or `150`) and sets `html` font-size before first paint so pages never flash.
+
+   ```js
+   (() => {
+     var KEY = 'cp-text-size';
+     var SIZES = ['100', '112.5', '125', '137.5', '150'];
+     var root = document.documentElement;
+
+     function apply(size) {
+       var value = SIZES.indexOf(String(size)) === -1 ? '100' : String(size);
+       root.style.fontSize = value + '%';
+       root.setAttribute('data-text-size', value);
+       return value;
+     }
+
+     var stored = null;
+     try {
+       stored = window.localStorage.getItem(KEY);
+     } catch (_error) {
+       stored = null;
+     }
+     apply(stored || '100');
+
+     window.cpTextSize = {
+       sizes: SIZES.slice(),
+       get: () => root.getAttribute('data-text-size') || '100',
+       set: (size) => {
+         var value = apply(size);
+         try {
+           window.localStorage.setItem(KEY, value);
+         } catch (_error) {
+           // Storage can be blocked. The size still applies for this page.
+         }
+         return value;
+       },
+     };
+   })();
+   ```
+
+6. **Wire `TextSizeControl` into your header**
+
+   Render `<TextSizeControl />` in the site header (`variant="menu"`) and in mobile drawers or settings pages (`variant="inline"`). It updates `window.cpTextSize`, announces changes in a polite `aria-live` region, and syncs across browser tabs.
+
+</Steps>
+
+## Styling rules to keep in mind
+
+<Aside type="caution" title="Links on accent surfaces">
+On `--accent` (`#E9E1D0`) backgrounds, use `text-link-hover` (`#1F45A8`, 6.52:1) instead of `text-link` (`#2F5FD0`, 4.40:1). Default link blue falls just below 4.5:1 on accent surfaces.
+</Aside>
+
+- **Control borders vs. dividers:** Use `border-input` (`#8C8373`, 3.49:1 on canvas) on inputs, selects, checkboxes, and outline buttons. Keep `border-border` (`#CFC6B4`) for decorative hairlines and card frames.
+- **No fixed heights on text containers:** Allow cards, buttons, and table rows to grow vertically when readers pick `150%` text size or zoom to 400%.
+- **Motion tokens:** Use `duration-(--duration-fast)` (120ms) or `duration-(--duration-base)` (180ms) with `ease-(--ease-standard)`. `shadcn-theme.css` turns all transitions and animations off under `prefers-reduced-motion: reduce`.
+
+## Verify your setup
+
+1. Open your app and press **Tab** across every control. A 2px `#1F45A8` focus ring with 2px offset must appear on every focusable element.
+2. Switch the text size to `150%` and reload. The page should stay at 150% with no flash and no clipped labels.
+3. Zoom the browser to **400%** at 1280px width (320 CSS pixels). Confirm nothing scrolls horizontally.
+4. Browse the [component gallery](/gallery) to compare your rendered shadcn/ui components against the reference showcase.

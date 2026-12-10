@@ -1,0 +1,33 @@
+---
+// Tools directory template: 64 small browser tools with search, a category
+// sidebar with counts, filter chips, favorites, recently used, sort, a grid or
+// list view and empty states. The directory is one React island.
+import ToolsDirectory from '@/components/templates/tools/ToolsDirectory';
+import { TOOL_CATEGORIES, tools } from '@/components/templates/tools/tools-data';
+import type { Crumb } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: 'Tools', href: '/templates/tools' },
+];
+---
+
+<BaseLayout
+  title="Tools"
+  description={`A directory of ${tools.length} small browser tools with search, category filters, favorites and recently used tools.`}
+  breadcrumbs={breadcrumbs}
+>
+  <div class="max-w-prose">
+    <h1 class="text-3xl font-semibold">Tools</h1>
+    <p class="mt-3">
+      {tools.length} small tools in {TOOL_CATEGORIES.length} categories. They run in your browser and none of them
+      needs an account. Search by name or by what you need to do, filter by feature, and star the tools you use
+      most.
+    </p>
+  </div>
+  <div class="mt-8">
+    <ToolsDirectory client:load />
+  </div>
+</BaseLayout>

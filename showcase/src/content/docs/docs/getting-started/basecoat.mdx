@@ -1,0 +1,133 @@
+---
+title: Install for Basecoat
+description: Apply the Clear Paper light theme to Basecoat components on plain HTML and server-rendered pages.
+sidebar:
+  label: Basecoat
+  order: 3
+---
+
+import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+[Basecoat](https://basecoatui.com/) brings shadcn/ui-style components to plain HTML and server-rendered stacks (Go, Python, Rails, PHP, or static HTML) using Tailwind CSS 4 and optional vanilla JavaScript.
+Because Basecoat reads the same CSS variable names as shadcn/ui, `web/basecoat-theme.css` themes every Basecoat component with zero extra classes.
+
+## Setup
+
+Choose the bundler setup if you already compile Tailwind CSS 4, or the CDN setup for zero-build HTML pages.
+
+<Tabs>
+  <TabItem label="Tailwind CSS 4 (npm)">
+    <Steps>
+
+    1. Install `basecoat-css` and the Atkinson Hyperlegible variable fonts:
+
+       ```sh
+       npm install basecoat-css @fontsource-variable/atkinson-hyperlegible-next @fontsource-variable/atkinson-hyperlegible-mono
+       ```
+
+    2. Import Tailwind, Basecoat, the fonts, and `basecoat-theme.css` in your main CSS file. Always load `basecoat-theme.css` **after** `basecoat-css` so Clear Paper's tokens win:
+
+       ```css
+       @import "tailwindcss";
+       @import "basecoat-css";
+       @import "@fontsource-variable/atkinson-hyperlegible-next";
+       @import "@fontsource-variable/atkinson-hyperlegible-mono";
+       @import "./basecoat-theme.css";
+       ```
+
+    3. Import Basecoat's interactive scripts if you use popovers, select menus, tabs, or dialogs:
+
+       ```js
+       import 'basecoat-css/all';
+       ```
+
+    </Steps>
+  </TabItem>
+  <TabItem label="Plain HTML (CDN)">
+    Load Google Fonts, Basecoat's pinned CDN stylesheet, and `basecoat-theme.css` in `<head>`, followed by `cp-init.js` for pre-paint text sizing.
+
+    ```html
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light" />
+        <title>Account settings</title>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@200..800&family=Atkinson+Hyperlegible+Mono:wght@200..800&display=swap"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/basecoat-css@1.4.5/dist/basecoat.cdn.min.css"
+        />
+        <link rel="stylesheet" href="./basecoat-theme.css" />
+        <script src="./cp-init.js"></script>
+        <script
+          src="https://cdn.jsdelivr.net/npm/basecoat-css@1.4.5/dist/js/all.min.js"
+          defer
+        ></script>
+      </head>
+      <body>
+        <!-- Page content -->
+      </body>
+    </html>
+    ```
+  </TabItem>
+</Tabs>
+
+## Light-only protection
+
+`web/basecoat-theme.css` declares the exact same light palette on both `:root` and `.dark`.
+If a third-party script or browser extension toggles `.dark` on `<html>`, every token stays on Clear Paper's warm light values.
+
+<Aside type="note" title="Load order matters">
+Always place `basecoat-theme.css` **after** `basecoat.css` (or `basecoat.cdn.min.css`).
+The focus ring (`:focus-visible`) and reduced-motion rules in `basecoat-theme.css` are unlayered so they override Basecoat's defaults cleanly.
+</Aside>
+
+## Example Basecoat markup
+
+Basecoat components use semantic HTML elements paired with small utility classes. Every control below automatically inherits Clear Paper's `#FFFDF8` cards, `#8C8373` control borders, `#2F5FD0` primary fill, and `#1F45A8` focus ring.
+
+```html
+<div class="card">
+  <header>
+    <h2>Notification preferences</h2>
+    <p>Choose how release updates reach your inbox.</p>
+  </header>
+  <section>
+    <div role="group" class="fieldset">
+      <div role="group" class="field">
+        <label for="digest-email">Email address</label>
+        <input id="digest-email" name="email" type="email" class="input" autocomplete="email" />
+      </div>
+      <div role="group" class="field" data-orientation="horizontal">
+        <input id="security-alerts" name="security" type="checkbox" class="input" checked />
+        <label for="security-alerts">Send security release notices</label>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <button type="submit" class="btn">Save preferences</button>
+    <button type="button" class="btn" data-variant="outline">Reset</button>
+  </footer>
+</div>
+```
+
+## Alerts with icon and text
+
+Never rely on color alone for feedback. Pair Basecoat's `alert` markup with an icon and a clear status heading:
+
+```html
+<div class="alert" data-variant="destructive" role="alert">
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="8" x2="12" y2="12" />
+    <line x1="12" y1="16" x2="12.01" y2="16" />
+  </svg>
+  <h2>Error: could not save changes</h2>
+  <section>Enter a valid email address and try again.</section>
+</div>
+```

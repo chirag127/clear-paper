@@ -1,0 +1,72 @@
+---
+title: Accessibility
+description: Contrast floors, focus rings, text sizing, navigation rules and the low-vision safety net in Clear Paper.
+sidebar:
+  label: Accessibility
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Clear Paper targets WCAG 2.2 AA, with extra rules for readers with low vision.
+The rules below apply to every page built on the theme.
+
+## Contrast floors
+
+| What | Floor | Example |
+| --- | --- | --- |
+| Text on its background | 4.5:1 | muted text on accent is 7.04:1 |
+| Links against body text | 3:1 | `#2F5FD0` against `#1A1713` is 3.11:1 |
+| Control borders, icons, focus rings | 3:1 | `--input` on canvas is 3.49:1 |
+| Chart marks | 3:1 | chart-3 on muted is 4.21:1 |
+| Decorative dividers | none | `--border` is never the only boundary of a control |
+
+The [contrast report](https://github.com/chirag127/clear-paper/blob/main/docs/contrast.md) lists all 348 checked pairs.
+
+## Focus
+
+Every focusable element shows a 2px solid ring in `--ring` (`#1F45A8`) with a 2px offset on `:focus-visible`.
+The rule is unlayered, so utilities such as `outline-none` cannot remove it.
+
+## Links
+
+Links have no underline at rest. They underline on hover and on `:focus-visible`.
+Because the underline is missing at rest, the link color must reach 3:1 against the surrounding text. It reaches 3.11:1.
+
+## Text size
+
+The text-size control has five steps: 100, 112.5, 125, 137.5 and 150 percent.
+
+- The choice is stored in `localStorage` under `cp-text-size`.
+- `cp-init.js` runs as a blocking script in `<head>`, so the size applies before the first paint.
+- The same script runs on these docs and on the blog. Pick a size with the text-size control in the [showcase](/) header, and the docs and blog use it too.
+- Layouts use rem units and no fixed heights on text containers, so nothing clips at 150 percent or at 400 percent zoom.
+
+## Navigation
+
+- On showcase pages, the header is sticky only at 64rem and wider. On small screens and at high zoom it scrolls away, so it never covers content.
+- Below 64rem, a menu button opens a full-width sheet with the same tree.
+- Mega menu categories open after a short hover delay, open with Enter or the arrow keys, and close with Esc.
+- Content pages show breadcrumbs. The command palette opens with Ctrl+K or Cmd+K.
+
+## The low-vision safety net
+
+These rules are required wherever the matching pattern is used:
+
+- **Visible focus everywhere,** including inside dialogs, menus and sheets.
+- **No motion under reduced motion.** All transitions and animations stop under `prefers-reduced-motion: reduce`. Charts set `animation: false`.
+- **Carousels never autoplay.** They show visible previous, next and pause controls.
+- **Text over images sits on a solid overlay** that keeps 4.5:1.
+- **Every icon-only button has a tooltip and an `aria-label`.** The `IconButton` component requires a `label` prop for this reason.
+- **Status is never color alone.** Alerts pair the color with an icon and a text label.
+
+<Aside type="note" title="Light only">
+Clear Paper has no dark mode. Readers who need dark backgrounds can use their operating system's contrast themes or a browser reader mode. A second palette would double the contrast checks and weaken the guarantees above.
+</Aside>
+
+## Check a page
+
+1. Press Tab through the page. The focus ring must be visible on every stop.
+2. Set the text size to 150 percent and reload. Nothing may clip or overlap.
+3. Zoom to 400 percent at 1280px wide. Nothing may scroll sideways.
+4. Run axe. The showcase runs axe with the WCAG 2.2 AA tags on every route with `npm run test:a11y`.

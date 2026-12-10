@@ -1,0 +1,874 @@
+---
+// Article template: a long-form post with a table of contents, figures,
+// syntax-highlighted code blocks with copy buttons, callouts, footnotes, an
+// author card, related posts and previous and next links.
+//
+// Islands (the only parts that need JavaScript):
+// - IconButton (client:visible) for each copy button. It needs hydration for
+//   its Tooltip. The click itself is handled by the page script below through
+//   event delegation, so a button copies even before it hydrates. Astro cannot
+//   pass functions to an island, so the button only carries data attributes.
+// - EChart (client:visible) for the contrast chart, with its table fallback.
+// The icon of each IconButton is passed as a named slot ("icon"), because a
+// React element prop cannot be serialized for an island. icon={null} keeps the
+// type happy; the slot replaces that prop on the server and on hydration.
+//
+// Code blocks use Astro's built-in <Code> with the "css-variables" Shiki theme.
+// The token colours map to Clear Paper variables in the style block below;
+// every token colour reaches at least 4.5:1 on the muted code background.
+import { Code } from 'astro:components';
+import type { EChartsOption } from 'echarts';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  Clock,
+  Copy,
+  FileCode,
+  FileText,
+  Link2,
+  ListTree,
+  Newspaper,
+} from 'lucide-react';
+import EChart from '@/components/cp/EChart';
+import IconButton from '@/components/cp/IconButton';
+import { HeroIllustration } from '@/components/cp/ImageHero';
+import StatusAlert from '@/components/cp/StatusAlert';
+import type { Crumb } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { clearPaperChartColors } from '@/lib/echarts-theme';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: 'Blog index', href: '/templates/blog' },
+  { label: 'Article', href: '/templates/article' },
+];
+
+const toc = [
+  { id: 'why-contrast', label: 'Why contrast comes first' },
+  { id: 'warm-canvas', label: 'A warm canvas instead of white' },
+  { id: 'measuring', label: 'Measuring contrast in code' },
+  { id: 'links', label: 'Links without underlines' },
+  { id: 'focus', label: 'A focus ring that always shows' },
+  { id: 'every-pair', label: 'Checking every pair' },
+  { id: 'changing-a-colour', label: 'Changing a colour safely' },
+  { id: 'takeaways', label: 'What to take away' },
+  { id: 'footnotes', label: 'Footnotes' },
+];
+
+const tags = [
+  { label: 'Contrast', href: '/knowledge/accessibility/perception/contrast' },
+  { label: 'Link colors', href: '/knowledge/color/palette/text-colors/link-colors' },
+  { label: 'Focus visible', href: '/knowledge/accessibility/operation/keyboard/focus-visible' },
+  { label: 'Canvas', href: '/knowledge/color/palette/surfaces/canvas' },
+];
+
+const snippets = {
+  contrast: `// WCAG 2.2 relative luminance and contrast ratio for #RRGGBB colours.
+function channel(byte: number): number {
+  const c = byte / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+export function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => channel(Number.parseInt(hex.slice(i, i + 2), 16)));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+contrast('#2F5FD0', '#FAF7F0').toFixed(2); // "5.35": link on the page canvas
+contrast('#2F5FD0', '#E9E1D0').toFixed(2); // "4.40": link on accent, too low`,
+  links: `/* Links: no underline at rest; underline on hover and keyboard focus. */
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--link-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}`,
+  focus: `/* Unlayered on purpose: it must win over utilities such as outline-none. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}`,
+  build: `# Regenerate every theme file from tokens/tokens.json
+npm run build
+
+# Check each colour pair in the palette
+npm run contrast`,
+};
+
+const swatches = [
+  { name: 'Canvas', token: '--background', hex: '#FAF7F0', use: 'Page background', ratio: 'Base surface', fill: 'bg-background' },
+  { name: 'Card', token: '--card', hex: '#FFFDF8', use: 'Cards and popovers', ratio: 'Surface', fill: 'bg-card' },
+  { name: 'Muted', token: '--muted', hex: '#F1EBDD', use: 'Code blocks and sidebars', ratio: 'Surface', fill: 'bg-muted' },
+  { name: 'Accent', token: '--accent', hex: '#E9E1D0', use: 'Hovered and selected items', ratio: 'Surface', fill: 'bg-accent' },
+  { name: 'Foreground', token: '--foreground', hex: '#1A1713', use: 'Body text', ratio: '16.69:1', fill: 'bg-foreground' },
+  { name: 'Muted text', token: '--muted-foreground', hex: '#4E473D', use: 'Secondary text', ratio: '8.56:1', fill: 'bg-muted-foreground' },
+  { name: 'Primary and link', token: '--primary', hex: '#2F5FD0', use: 'Buttons and links', ratio: '5.35:1', fill: 'bg-primary' },
+  { name: 'Ring and link hover', token: '--ring', hex: '#1F45A8', use: 'Focus ring, hovered links', ratio: '7.93:1', fill: 'bg-ring' },
+];
+
+// The ten pairs that decide whether the theme works. Ratios are WCAG 2.2
+// contrast ratios, computed with the function in the contrast.ts snippet.
+const pairs: { label: string; detail: string; ratio: number; rule: string }[] = [
+  { label: 'Body text', detail: 'Foreground on canvas', ratio: 16.69, rule: 'Text, needs 4.5:1. Passes.' },
+  { label: 'Muted text', detail: 'Muted foreground on canvas', ratio: 8.56, rule: 'Text, needs 4.5:1. Passes.' },
+  { label: 'Focus ring', detail: 'Ring on canvas', ratio: 7.93, rule: 'UI, needs 3:1. Passes.' },
+  { label: 'Link hover on accent', detail: 'Link hover on accent', ratio: 6.52, rule: 'Text, needs 4.5:1. Passes.' },
+  { label: 'White on primary', detail: 'Button label on primary', ratio: 5.72, rule: 'Text, needs 4.5:1. Passes.' },
+  { label: 'Link', detail: 'Link on canvas', ratio: 5.35, rule: 'Text, needs 4.5:1. Passes.' },
+  { label: 'Link on accent', detail: 'Link on accent', ratio: 4.4, rule: 'Text, needs 4.5:1. Fails: use link hover.' },
+  { label: 'Control border', detail: 'Input border on canvas', ratio: 3.5, rule: 'UI, needs 3:1. Passes.' },
+  { label: 'Link vs body text', detail: 'Link against foreground', ratio: 3.12, rule: 'Link cue, needs 3:1. Passes.' },
+  { label: 'Divider', detail: 'Border on canvas', ratio: 1.58, rule: 'Decorative, no minimum.' },
+];
+
+const chartOption: EChartsOption = {
+  grid: { left: 8, right: 64, top: 40, bottom: 36, containLabel: true },
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true },
+  xAxis: { type: 'value', name: 'Contrast ratio', nameLocation: 'middle', nameGap: 30, min: 0, max: 18 },
+  yAxis: { type: 'category', inverse: true, data: pairs.map((pair) => pair.label) },
+  series: [
+    {
+      type: 'bar',
+      name: 'Contrast ratio',
+      // Per-item label strings: the option is serialized for the island, so a
+      // formatter function cannot be used. Two decimals for every value.
+      data: pairs.map((pair) => ({ value: pair.ratio, label: { formatter: `${pair.ratio.toFixed(2)}:1` } })),
+      barMaxWidth: 22,
+      label: {
+        show: true,
+        position: 'right',
+        color: clearPaperChartColors.foreground,
+        backgroundColor: clearPaperChartColors.card,
+        padding: [1, 4],
+        borderRadius: 2,
+      },
+      markLine: {
+        z: 1,
+        symbol: 'none',
+        silent: true,
+        lineStyle: { color: clearPaperChartColors.foreground, type: 'dashed', width: 1.5 },
+        // The y axis is inverted, so "start" is the top of each line.
+        label: { formatter: '{b}', position: 'start', distance: 6, color: clearPaperChartColors.foreground },
+        data: [
+          // The two lines are close, so their labels lean apart.
+          { name: 'Text 4.5:1', xAxis: 4.5, label: { align: 'left' } },
+          { name: 'UI 3:1', xAxis: 3, label: { align: 'right' } },
+        ],
+      },
+    },
+  ],
+};
+
+const chartTable = {
+  columns: ['Pair', 'Colours', 'Ratio', 'Rule'],
+  rows: pairs.map((pair) => [pair.label, pair.detail, `${pair.ratio.toFixed(2)}:1`, pair.rule]),
+};
+
+const footnotes = [
+  {
+    id: 1,
+    text: 'WCAG 2.2, Success Criterion 1.4.3 Contrast (Minimum): 4.5:1 for normal text and 3:1 for large text.',
+    href: 'https://www.w3.org/TR/WCAG22/#contrast-minimum',
+    source: 'W3C: Contrast (Minimum)',
+  },
+  {
+    id: 2,
+    text: 'WCAG 2.2, Success Criterion 1.4.11 Non-text Contrast: 3:1 for user interface components and meaningful graphics.',
+    href: 'https://www.w3.org/TR/WCAG22/#non-text-contrast',
+    source: 'W3C: Non-text Contrast',
+  },
+  {
+    id: 3,
+    text: 'WCAG 2.2 defines relative luminance with an sRGB threshold of 0.04045 and the weights 0.2126, 0.7152 and 0.0722.',
+    href: 'https://www.w3.org/TR/WCAG22/#dfn-relative-luminance',
+    source: 'W3C: Relative luminance',
+  },
+  {
+    id: 4,
+    text: 'WCAG technique G183: a link colour with 3:1 contrast against the surrounding text, plus a visual cue on hover and focus.',
+    href: 'https://www.w3.org/WAI/WCAG22/Techniques/general/G183',
+    source: 'W3C technique G183',
+  },
+  {
+    id: 5,
+    text: 'WCAG 2.2, Success Criterion 2.4.13 Focus Appearance (AAA): a focus indicator at least as large as a 2 pixel outline, with 3:1 contrast.',
+    href: 'https://www.w3.org/TR/WCAG22/#focus-appearance',
+    source: 'W3C: Focus Appearance',
+  },
+];
+
+const related = [
+  {
+    kind: 'Blog post',
+    icon: Newspaper,
+    title: 'Clear Paper is now a shadcn/ui theme',
+    body: 'Why the palette moved to shadcn variable names, and what stayed the same.',
+    href: '/blog/introducing-clear-paper-on-shadcn/',
+  },
+  {
+    kind: 'Docs',
+    icon: FileText,
+    title: 'The Clear Paper colours',
+    body: 'Every variable with its hex value and where to use it.',
+    href: '/docs/theme/colors/',
+  },
+  {
+    kind: 'Knowledge',
+    icon: BookOpen,
+    title: 'Text contrast',
+    body: 'How to test a text pair, and what to do when one fails.',
+    href: '/knowledge/accessibility/perception/contrast/text-contrast',
+  },
+];
+
+const fnRef = (id: number) => `#fn-${id}`;
+---
+
+<BaseLayout
+  title="Article"
+  description="Article template: a long read on the contrast math behind Clear Paper, with a table of contents, figures, code blocks, callouts, footnotes and related posts."
+  breadcrumbs={breadcrumbs}
+>
+  <article class="cp-article" aria-labelledby="article-title">
+    <header class="max-w-3xl">
+      <p class="text-sm font-semibold">
+        <a href="/knowledge/accessibility">Accessibility</a>
+      </p>
+      <h1 id="article-title" class="mt-2 text-4xl leading-tight font-semibold tracking-tight text-balance">
+        Picking colours you can read: the contrast math behind Clear Paper
+      </h1>
+      <p class="mt-4 text-xl leading-relaxed text-muted-foreground">
+        Every colour in Clear Paper had to pass a number before it could stay. Here is how we measured each
+        pair, where the numbers forced a change, and how to keep it that way.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
+        <div class="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-input bg-secondary text-base font-semibold text-foreground"
+          >
+            AR
+          </span>
+          <span>
+            By <a href="#about-author" class="font-medium">Anika Rao</a>
+          </span>
+        </div>
+        <span class="inline-flex items-center gap-1.5">
+          <CalendarDays aria-hidden="true" className="size-4" />
+          <span class="sr-only">Published</span>
+          <time datetime="2026-12-09">9 December 2026</time>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <Clock aria-hidden="true" className="size-4" />
+          <span>9 min read</span>
+        </span>
+        <IconButton client:visible icon={null} label="Copy link to this article" data-copy-link="page" variant="outline">
+          <Fragment slot="icon"><Link2 className="size-4" /></Fragment>
+        </IconButton>
+      </div>
+
+      <ul class="mt-5 flex flex-wrap gap-2" aria-label="Topics">
+        {
+          tags.map((tag) => (
+            <li>
+              <a
+                href={tag.href}
+                class="inline-flex min-h-8 items-center rounded-full border border-input bg-card px-3 py-1 text-sm font-medium"
+              >
+                {tag.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </header>
+
+    <figure class="mt-8 overflow-hidden rounded-xl border border-border bg-card">
+      <HeroIllustration
+        label="Illustration: an open book and reading glasses on a desk, with green hills and a rising sun behind."
+        className="block aspect-[2/1] h-auto w-full"
+      />
+      <figcaption class="border-t border-border px-4 py-3 text-sm text-muted-foreground">
+        Figure 1. The showcase illustration, drawn only with Clear Paper theme colours. No colour in it carries
+        meaning, so it needs no contrast minimum.
+      </figcaption>
+    </figure>
+
+    <div class="mt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-12">
+      <nav aria-labelledby="toc-heading" class="mb-10 lg:col-start-2 lg:row-start-1 lg:mb-0">
+        <div class="rounded-lg border border-border bg-card p-4">
+          <h2 id="toc-heading" class="flex items-center gap-2 text-base font-semibold">
+            <ListTree aria-hidden="true" className="size-4" />
+            On this page
+          </h2>
+          <ol class="mt-3 flex flex-col gap-0.5 text-sm">
+            {
+              toc.map((item) => (
+                <li>
+                  <a
+                    href={`#${item.id}`}
+                    data-toc-link
+                    class="block border-s-2 border-transparent py-1.5 ps-3 aria-[current=location]:border-ring aria-[current=location]:font-semibold aria-[current=location]:text-link-hover"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </nav>
+
+      <div class="cp-prose min-w-0 lg:col-start-1 lg:row-start-1">
+        <h2 id="why-contrast">Why contrast comes first</h2>
+        <p>
+          Most colour advice starts with mood. Clear Paper starts with a number. Every pair of text and
+          background must reach a contrast ratio of at least 4.5 to 1, the WCAG 2.2 minimum for body text.<sup
+            ><a href={fnRef(1)} id="fnref-1" class="fn-ref"><span class="sr-only">Footnote </span>1</a></sup
+          >{' '}
+          Controls, icons and the focus ring must reach 3 to 1.<sup
+            ><a href={fnRef(2)} id="fnref-2" class="fn-ref"><span class="sr-only">Footnote </span>2</a></sup
+          >{' '}
+        </p>
+        <p>
+          A ratio is easy to check and hard to argue with. It turns a debate about taste into a test that
+          passes or fails. This article walks through how each colour earned its place, and where the numbers
+          forced a change.
+        </p>
+        <StatusAlert status="info" title="Two thresholds, one rule">
+          Text needs 4.5:1. Borders, icons and focus rings need 3:1. Decorative lines, such as the divider
+          colour, have no minimum, so they never carry meaning on their own.
+        </StatusAlert>
+
+        <h2 id="warm-canvas">A warm canvas instead of white</h2>
+        <p>
+          Pure white behind black text gives the highest contrast, about 21 to 1. It also gives the most glare.
+          Many people with low vision find that glare harder to read than a slightly darker page.
+        </p>
+        <p>
+          Clear Paper uses a warm off-white canvas, <code>#FAF7F0</code>, with near-black text,
+          <code>#1A1713</code>. That pair still reaches 16.69 to 1, far above the minimum. Cards sit on
+          <code>#FFFDF8</code>, a touch lighter, so they lift off the page without a heavy shadow.
+        </p>
+
+        <figure class="swatch-figure">
+          <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Palette colours">
+            {
+              swatches.map((swatch) => (
+                <li class="overflow-hidden rounded-lg border border-border bg-card">
+                  <div aria-hidden="true" class:list={['h-14 border-b border-input', swatch.fill]} />
+                  <div class="flex flex-col gap-0.5 p-3 text-sm">
+                    <span class="font-semibold text-foreground">{swatch.name}</span>
+                    <span>
+                      <code>{swatch.hex}</code> <span class="text-muted-foreground">{swatch.token}</span>
+                    </span>
+                    <span class="text-muted-foreground">{swatch.use}</span>
+                    <span class="font-medium text-foreground">
+                      <span class="sr-only">Contrast on canvas: </span>
+                      {swatch.ratio}
+                    </span>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+          <figcaption>
+            Figure 2. Surface and text colours. Text colours show their contrast against the canvas.
+          </figcaption>
+        </figure>
+
+        <h2 id="measuring">Measuring contrast in code</h2>
+        <p>
+          The ratio comes from relative luminance: how bright a colour looks, from 0 for black to 1 for
+          white.<sup
+            ><a href={fnRef(3)} id="fnref-3" class="fn-ref"><span class="sr-only">Footnote </span>3</a></sup
+          >{' '}
+          The formula first undoes the sRGB gamma curve. Then it weights green the most and blue the least,
+          because the eye is most sensitive to green.
+        </p>
+
+        <figure class="code-figure">
+          <figcaption class="code-caption">
+            <span class="flex min-w-0 items-center gap-2">
+              <FileCode aria-hidden="true" className="size-4 shrink-0" />
+              <span class="truncate font-medium text-foreground">contrast.ts</span>
+              <span class="text-muted-foreground">TypeScript</span>
+            </span>
+            <IconButton
+              client:visible
+              icon={null}
+              label="Copy contrast.ts"
+              data-copy-target="code-contrast"
+              data-copy-name="contrast.ts"
+            >
+              <Fragment slot="icon"><Copy className="size-4" /></Fragment>
+            </IconButton>
+          </figcaption>
+          <Code code={snippets.contrast} lang="ts" theme="css-variables" id="code-contrast" />
+        </figure>
+
+        <p>
+          The last two lines show the check that mattered most. The link colour passes on the canvas at 5.35 to
+          1. On the accent background it drops to 4.40 to 1, just under the line.
+        </p>
+        <StatusAlert status="warning" title="Links on accent backgrounds">
+          Use the link hover colour, <code>#1F45A8</code>, for links that sit on the accent background, such as
+          a hovered row or a selected menu item. It reaches 6.52:1 there.
+        </StatusAlert>
+
+        <h2 id="links">Links without underlines</h2>
+        <p>
+          Clear Paper links have no underline at rest. That is a deliberate trade. Underlines help people spot
+          links, but a dense page full of underlined text is harder to scan.
+        </p>
+        <p>
+          Removing the underline is only safe when two other things are true.<sup
+            ><a href={fnRef(4)} id="fnref-4" class="fn-ref"><span class="sr-only">Footnote </span>4</a></sup
+          >{' '}
+          First, the link colour must differ from the body text by at least 3 to 1. Clear Paper's link reaches
+          3.12 to 1 against the body text. Second, the link must show a cue that is not colour on hover and on
+          keyboard focus. Here that cue is the underline itself.
+        </p>
+
+        <figure class="code-figure">
+          <figcaption class="code-caption">
+            <span class="flex min-w-0 items-center gap-2">
+              <FileCode aria-hidden="true" className="size-4 shrink-0" />
+              <span class="truncate font-medium text-foreground">links.css</span>
+              <span class="text-muted-foreground">CSS</span>
+            </span>
+            <IconButton client:visible icon={null} label="Copy links.css" data-copy-target="code-links" data-copy-name="links.css">
+              <Fragment slot="icon"><Copy className="size-4" /></Fragment>
+            </IconButton>
+          </figcaption>
+          <Code code={snippets.links} lang="css" theme="css-variables" id="code-links" />
+        </figure>
+
+        <blockquote>
+          <p>
+            If you remove a cue, add another one back. A link without an underline still needs contrast with the
+            text around it, and a clear change on hover and focus.
+          </p>
+        </blockquote>
+
+        <h2 id="focus">A focus ring that always shows</h2>
+        <p>
+          Keyboard users need to see where they are. Many component kits hide the outline and use a soft glow
+          instead, which fades out on some backgrounds.
+        </p>
+        <p>
+          Clear Paper sets one rule for every element: a 2 pixel solid ring in <code>#1F45A8</code>, offset by
+          2 pixels.<sup
+            ><a href={fnRef(5)} id="fnref-5" class="fn-ref"><span class="sr-only">Footnote </span>5</a></sup
+          >{' '}
+          The offset leaves a gap of page colour between the control and the ring, so the ring stays visible
+          even around a blue button. It reaches 7.93 to 1 on the canvas and 6.52 to 1 on the accent background.
+        </p>
+
+        <figure class="code-figure">
+          <figcaption class="code-caption">
+            <span class="flex min-w-0 items-center gap-2">
+              <FileCode aria-hidden="true" className="size-4 shrink-0" />
+              <span class="truncate font-medium text-foreground">focus.css</span>
+              <span class="text-muted-foreground">CSS</span>
+            </span>
+            <IconButton client:visible icon={null} label="Copy focus.css" data-copy-target="code-focus" data-copy-name="focus.css">
+              <Fragment slot="icon"><Copy className="size-4" /></Fragment>
+            </IconButton>
+          </figcaption>
+          <Code code={snippets.focus} lang="css" theme="css-variables" id="code-focus" />
+        </figure>
+
+        <p>
+          Try it now: press Tab. The first stop is the skip link, then the header. Every stop on this page draws
+          the same ring, including the copy buttons on these code blocks.
+        </p>
+
+        <h2 id="every-pair">Checking every pair</h2>
+        <p>
+          Ten pairs decide whether the theme works. The chart shows each one against the two thresholds. Open
+          the data table under the chart to read the exact values.
+        </p>
+        <div>
+          <EChart
+            client:visible
+            title="Figure 3. Contrast ratio of the ten key colour pairs"
+            description="Dashed lines mark the 4.5:1 text minimum and the 3:1 minimum for controls and focus."
+            option={chartOption}
+            height={420}
+            table={chartTable}
+          />
+        </div>
+        <p>
+          Four bars sit below the text line. Control borders and the link against body text only need 3 to 1,
+          and both pass it. The link on accent fails the text line, which is why the warning above exists. The
+          divider is decorative and has no minimum.
+        </p>
+
+        <h2 id="changing-a-colour">Changing a colour safely</h2>
+        <p>
+          Colours live in one file, <code>tokens/tokens.json</code>. Every theme file, from the shadcn
+          stylesheet to the terminal themes, is generated from it. To change a colour:
+        </p>
+        <ol>
+          <li>Edit the value in <code>tokens/tokens.json</code>.</li>
+          <li>Run the build to regenerate the theme files.</li>
+          <li>Run the contrast check and fix any pair that fails.</li>
+          <li>Never edit a generated file by hand. The next build overwrites it.</li>
+        </ol>
+
+        <figure class="code-figure">
+          <figcaption class="code-caption">
+            <span class="flex min-w-0 items-center gap-2">
+              <FileCode aria-hidden="true" className="size-4 shrink-0" />
+              <span class="truncate font-medium text-foreground">Terminal</span>
+              <span class="text-muted-foreground">Shell</span>
+            </span>
+            <IconButton
+              client:visible
+              icon={null}
+              label="Copy terminal commands"
+              data-copy-target="code-build"
+              data-copy-name="Commands"
+            >
+              <Fragment slot="icon"><Copy className="size-4" /></Fragment>
+            </IconButton>
+          </figcaption>
+          <Code code={snippets.build} lang="bash" theme="css-variables" id="code-build" />
+        </figure>
+
+        <StatusAlert status="success" title="Fix the colour, not the rule">
+          When a pair fails, change the colour in <code>tokens/tokens.json</code> and run the build again. Do
+          not lower the threshold to make the check pass.
+        </StatusAlert>
+
+        <h2 id="takeaways">What to take away</h2>
+        <ul>
+          <li>Decide the contrast targets before you pick a single colour.</li>
+          <li>A warm canvas cuts glare and still leaves plenty of contrast for text.</li>
+          <li>Check links twice: against their background, and against the text around them.</li>
+          <li>Keep one focus ring for every element, with an offset so it shows on any colour.</li>
+        </ul>
+
+        <section aria-labelledby="footnotes" class="footnotes">
+          <h2 id="footnotes">Footnotes</h2>
+          <ol>
+            {
+              footnotes.map((note) => (
+                <li id={`fn-${note.id}`}>
+                  {note.text} <a href={note.href}>{note.source}</a>.{' '}
+                  <a href={`#fnref-${note.id}`} class="font-medium">
+                    Back to text<span class="sr-only"> (reference {note.id})</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        <section
+          id="about-author"
+          aria-labelledby="author-heading"
+          class="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row"
+        >
+          <span
+            aria-hidden="true"
+            class="inline-flex size-16 shrink-0 items-center justify-center rounded-full border border-input bg-secondary text-2xl font-semibold text-foreground"
+          >
+            AR
+          </span>
+          <div class="flex min-w-0 flex-col gap-2">
+            <p class="text-sm font-medium text-muted-foreground">About the author</p>
+            <h2 id="author-heading" class="text-xl font-semibold">Anika Rao</h2>
+            <p class="text-base">
+              Anika writes the Clear Paper docs. She tests every release with a screen magnifier at 200 and 400
+              percent zoom, and with the text size set to 150 percent.
+            </p>
+            <ul class="flex flex-wrap gap-x-6 gap-y-2 text-base">
+              <li><a href="/blog/">More posts on the blog</a></li>
+              <li><a href="https://github.com/chirag127/clear-paper">Clear Paper on GitHub</a></li>
+            </ul>
+            <p class="text-sm text-muted-foreground">Anika is a sample author for this template.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </article>
+
+  <section aria-labelledby="related-heading" class="mt-14">
+    <h2 id="related-heading" class="text-2xl font-semibold">Related reading</h2>
+    <ul class="mt-4 grid gap-4 md:grid-cols-3">
+      {
+        related.map((item) => {
+          const Icon = item.icon;
+          return (
+            <li class="flex flex-col gap-2 rounded-xl border border-border bg-card p-5">
+              <p class="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Icon aria-hidden="true" className="size-4" />
+                {item.kind}
+              </p>
+              <h3 class="text-lg leading-snug font-semibold">
+                <a href={item.href}>{item.title}</a>
+              </h3>
+              <p class="text-base">{item.body}</p>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <nav aria-label="More templates" class="mt-10 grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
+    <a
+      href="/templates/blog"
+      class="flex flex-col gap-1 rounded-lg border border-input bg-card p-4 no-underline hover:bg-accent hover:no-underline"
+    >
+      <span class="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Previous template
+      </span>
+      <span class="text-lg font-semibold text-link-hover">Blog index</span>
+    </a>
+    <a
+      href="/templates/pricing"
+      class="flex flex-col items-end gap-1 rounded-lg border border-input bg-card p-4 text-end no-underline hover:bg-accent hover:no-underline"
+    >
+      <span class="flex items-center gap-1.5 text-sm text-muted-foreground">
+        Next template
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </span>
+      <span class="text-lg font-semibold text-link-hover">Pricing</span>
+    </a>
+  </nav>
+</BaseLayout>
+
+<script>
+  import { toast } from 'sonner';
+
+  // Copy buttons: event delegation, so a button works before and after its
+  // island hydrates. data-copy-target names the element whose text is copied;
+  // data-copy-link copies the page address without the hash.
+  document.addEventListener('click', (event) => {
+    const origin = event.target;
+    if (!(origin instanceof Element)) return;
+    const button = origin.closest<HTMLElement>('[data-copy-target], [data-copy-link]');
+    if (!button) return;
+
+    const isLink = button.dataset.copyLink !== undefined;
+    const name = isLink ? 'Link' : (button.dataset.copyName ?? 'Code');
+    const text = isLink
+      ? window.location.href.split('#')[0]
+      : (document.getElementById(button.dataset.copyTarget ?? '')?.textContent ?? '');
+
+    if (!text) {
+      toast.error(`Nothing to copy for ${name}.`);
+      return;
+    }
+    if (!navigator.clipboard?.writeText) {
+      toast.error('Copy is not available here. Select the text and press Ctrl+C.');
+      return;
+    }
+    navigator.clipboard
+      .writeText(text)
+      .then(() => toast.success(`${name} copied to the clipboard.`))
+      .catch(() => toast.error('Could not copy. Select the text and press Ctrl+C.'));
+  });
+
+  // Table of contents: mark the section being read with aria-current, which
+  // also draws a bar and bold text (not colour alone).
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const headings = tocLinks
+    .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+    .filter((heading): heading is HTMLElement => heading !== null);
+
+  let frame = 0;
+  function markCurrent() {
+    frame = 0;
+    if (headings.length === 0) return;
+    const line = window.innerHeight * 0.3;
+    let current = headings[0];
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top <= line) current = heading;
+    }
+    for (const link of tocLinks) {
+      if (link.hash === `#${current.id}`) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  const schedule = () => {
+    if (!frame) frame = window.requestAnimationFrame(markCurrent);
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  markCurrent();
+</script>
+
+<style is:global>
+  /* Shiki "css-variables" theme mapped to Clear Paper tokens. On the muted
+     code background: foreground 15.02, keyword (chart-4) 5.88, string
+     (success) 5.49, constant (warning) 5.77, comment (muted-foreground) 7.71,
+     function (link-hover) 7.14. All pass 4.5:1. */
+  .cp-article {
+    --astro-code-foreground: var(--foreground);
+    --astro-code-background: var(--muted);
+    --astro-code-token-constant: var(--warning);
+    --astro-code-token-string: var(--success);
+    --astro-code-token-string-expression: var(--success);
+    --astro-code-token-comment: var(--muted-foreground);
+    --astro-code-token-keyword: var(--chart-4);
+    --astro-code-token-parameter: var(--foreground);
+    --astro-code-token-function: var(--link-hover);
+    --astro-code-token-punctuation: var(--foreground);
+    --astro-code-token-link: var(--link-hover);
+  }
+
+  .cp-prose {
+    max-width: 70ch;
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+
+  .cp-prose > * + * {
+    margin-top: 1.25rem;
+  }
+
+  .cp-prose > h2 {
+    margin-top: 3rem;
+    font-size: 1.75rem;
+    line-height: 1.25;
+    font-weight: 600;
+    text-wrap: balance;
+    scroll-margin-top: 1rem;
+  }
+
+  .cp-prose > h2:first-child {
+    margin-top: 0;
+  }
+
+  /* The header is sticky from 64rem, so headings clear it when jumped to. */
+  @media (min-width: 64rem) {
+    .cp-prose > h2,
+    .cp-prose section {
+      scroll-margin-top: 6rem;
+    }
+  }
+
+  .cp-prose > ul,
+  .cp-prose > ol,
+  .cp-prose .footnotes ol {
+    padding-inline-start: 1.5rem;
+  }
+
+  .cp-prose > ul {
+    list-style: disc;
+  }
+
+  .cp-prose > ol,
+  .cp-prose .footnotes ol {
+    list-style: decimal;
+  }
+
+  .cp-prose li + li {
+    margin-top: 0.5rem;
+  }
+
+  .cp-prose :not(pre) > code {
+    border-radius: var(--radius-sm);
+    background-color: var(--muted);
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+
+  .cp-prose sup {
+    line-height: 0;
+  }
+
+  .cp-prose .fn-ref {
+    padding-inline: 0.15em;
+    font-weight: 600;
+  }
+
+  .cp-prose blockquote {
+    border-inline-start: 4px solid var(--input);
+    padding-inline-start: 1.25rem;
+    font-size: 1.375rem;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+
+  .cp-prose figure figcaption {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+
+  .cp-prose .swatch-figure figcaption {
+    margin-top: 0.75rem;
+  }
+
+  .cp-prose .code-figure {
+    overflow: hidden;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-lg);
+    background-color: var(--muted);
+  }
+
+  .cp-prose .code-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--card);
+    padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+  }
+
+  .cp-prose .code-figure pre {
+    margin: 0;
+    overflow-x: auto;
+    padding: 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .cp-prose .footnotes {
+    border-top: 1px solid var(--border);
+    padding-top: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .cp-prose .footnotes h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .cp-prose .footnotes ol {
+    margin-top: 0.75rem;
+  }
+
+  .cp-prose .footnotes li:target {
+    background-color: var(--selection);
+  }
+
+  /* Link on selection is 4.34:1, under 4.5:1. Link hover reaches 6.43:1. */
+  .cp-prose .footnotes li:target a {
+    color: var(--link-hover);
+  }
+
+  .cp-prose #about-author {
+    margin-top: 2.5rem;
+  }
+</style>

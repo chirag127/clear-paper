@@ -1,0 +1,949 @@
+---
+// Blog index template: "The Clear Paper journal".
+// Sections: page header, featured post, topic tabs over a card grid with tags
+// and pagination, an aside with tags, writers and the feed, and a newsletter
+// signup with validation, loading, warning, error and success states.
+//
+// Interactivity: the topic tabs, pagination and the newsletter form are driven
+// by one small bundled script at the end of this file. The markup is rendered
+// on the server, so the page reads correctly before the script runs. The
+// shadcn Tabs need one React tree for their context, which an Astro page
+// cannot give to separate child components, so the tabs follow the WAI-ARIA
+// tabs pattern in plain HTML instead.
+//
+// Every post link is checked against the showcase routes at build time, so a
+// renamed route fails the build instead of shipping a dead link.
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  Clock,
+  Copy,
+  LoaderCircle,
+  Mail,
+  Newspaper,
+  Rss,
+  Tag,
+} from 'lucide-react';
+import ImageHero from '@/components/cp/ImageHero';
+import StatusAlert from '@/components/cp/StatusAlert';
+import { badgeVariants } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import type { Crumb } from '@/data/nav';
+import { allRoutes } from '@/data/routes';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { cn } from '@/lib/utils';
+
+const title = 'Blog index';
+const description =
+  'Blog index template: a featured post, topic tabs, a card grid with tags, pagination and a newsletter signup.';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: title, href: '/templates/blog' },
+];
+
+const PAGE_SIZE = 6;
+
+type TopicId = 'accessibility' | 'typography' | 'color' | 'components' | 'releases' | 'case-studies';
+type AuthorId = 'maya' | 'daniel' | 'priya' | 'tomas' | 'team';
+
+interface Topic {
+  id: TopicId;
+  label: string;
+}
+
+interface Author {
+  name: string;
+  role: string;
+  initials: string;
+  href?: string;
+}
+
+interface Post {
+  title: string;
+  href: string;
+  topic: TopicId;
+  excerpt: string;
+  tags: string[];
+  author: AuthorId;
+  /** ISO date, YYYY-MM-DD. */
+  date: string;
+  minutes: number;
+}
+
+const topics: Topic[] = [
+  { id: 'accessibility', label: 'Accessibility' },
+  { id: 'typography', label: 'Typography' },
+  { id: 'color', label: 'Color' },
+  { id: 'components', label: 'Components' },
+  { id: 'releases', label: 'Releases' },
+  { id: 'case-studies', label: 'Case studies' },
+];
+const topicLabel = new Map(topics.map((topic) => [topic.id, topic.label]));
+
+const authors: Record<AuthorId, Author> = {
+  maya: { name: 'Maya Okafor', role: 'Accessibility lead', initials: 'MO' },
+  daniel: { name: 'Daniel Reyes', role: 'Type and reading', initials: 'DR' },
+  priya: { name: 'Priya Natarajan', role: 'Color and charts', initials: 'PN' },
+  tomas: { name: 'Tomas Lindqvist', role: 'Components', initials: 'TL' },
+  team: {
+    name: 'Clear Paper team',
+    role: 'Release notes',
+    initials: 'CP',
+    href: '/blog/authors/clear-paper-team/',
+  },
+};
+
+// `satisfies` keeps each literal checked against Post (a typo in a topic or
+// author id fails astro check); a cast would hide it.
+const posts: Post[] = ([
+  {
+    title: 'Starlight docs now share the showcase palette',
+    href: '/docs/theme/colors/',
+    topic: 'releases',
+    excerpt:
+      'The docs site and the blog read the same color tokens as the React components. One change in tokens.json now updates all three.',
+    tags: ['Starlight', 'Tokens'],
+    author: 'team',
+    date: '2026-12-04',
+    minutes: 3,
+  },
+  {
+    title: 'Text contrast: why 4.5:1 is the floor',
+    href: '/knowledge/accessibility/perception/contrast/text-contrast',
+    topic: 'accessibility',
+    excerpt:
+      'Body text on the canvas measures about 16:1, and muted text still clears 8:1. Here is how we check every text pair before a release.',
+    tags: ['WCAG 1.4.3', 'Contrast'],
+    author: 'maya',
+    date: '2026-11-28',
+    minutes: 6,
+  },
+  {
+    title: 'Links without underlines, and the 3:1 rule',
+    href: '/knowledge/color/palette/text-colors/link-colors',
+    topic: 'color',
+    excerpt:
+      'Links drop the underline at rest, so the link blue must differ from body text by 3:1. It measures 3.12, and the underline returns on hover and focus.',
+    tags: ['Links', 'WCAG 1.4.1'],
+    author: 'priya',
+    date: '2026-11-21',
+    minutes: 5,
+  },
+  {
+    title: 'Atkinson Hyperlegible Next for body text',
+    href: '/knowledge/typography/typefaces/atkinson-hyperlegible/next-for-text',
+    topic: 'typography',
+    excerpt:
+      'The Braille Institute typeface keeps letters such as I, l and 1 apart. The variable Next release adds weights from 200 to 800 in one file.',
+    tags: ['Fonts', 'Legibility'],
+    author: 'daniel',
+    date: '2026-11-14',
+    minutes: 7,
+  },
+  {
+    title: 'A command palette on Ctrl+K',
+    href: '/knowledge/components/overlays/menus/command-palette',
+    topic: 'components',
+    excerpt:
+      'Every page in the showcase is two keys away. We cover the cmdk setup, the focus return on close and the empty search state.',
+    tags: ['Keyboard', 'cmdk'],
+    author: 'tomas',
+    date: '2026-11-07',
+    minutes: 4,
+  },
+  {
+    title: 'Focus rings you can see from across the room',
+    href: '/knowledge/accessibility/operation/keyboard/focus-visible',
+    topic: 'accessibility',
+    excerpt:
+      'A 2px solid ring with a 2px offset, in a blue that measures more than 3:1 against every surface. No component is allowed to remove it.',
+    tags: ['Focus', 'WCAG 2.4.7'],
+    author: 'maya',
+    date: '2026-10-31',
+    minutes: 4,
+  },
+  {
+    title: 'Six chart colors in a fixed order',
+    href: '/knowledge/color/chart-colors/categorical/six-color-order',
+    topic: 'color',
+    excerpt:
+      'Blue, orange, green, purple, amber and teal always appear in the same order, so a series keeps its color from one chart to the next.',
+    tags: ['Charts', 'ECharts'],
+    author: 'priya',
+    date: '2026-10-24',
+    minutes: 5,
+  },
+  {
+    title: 'Sticky headers only on wide screens',
+    href: '/knowledge/layout/navigation/header/sticky-rules',
+    topic: 'components',
+    excerpt:
+      'Below 64rem, or at high zoom, a sticky header can cover half the screen. Ours scrolls away there and stays fixed only on desktop widths.',
+    tags: ['Header', 'Zoom'],
+    author: 'tomas',
+    date: '2026-10-17',
+    minutes: 3,
+  },
+  {
+    title: 'How long should a line of text be?',
+    href: '/knowledge/typography/text-layout/measure/line-length',
+    topic: 'typography',
+    excerpt:
+      'Long lines make the eye lose its place on the way back. We cap body text near 70 characters and test it at 150 percent text size.',
+    tags: ['Measure', 'Reading'],
+    author: 'daniel',
+    date: '2026-10-10',
+    minutes: 6,
+  },
+  {
+    title: 'Target sizes for tired hands',
+    href: '/knowledge/accessibility/operation/pointer/target-size',
+    topic: 'accessibility',
+    excerpt:
+      'WCAG 2.2 asks for 24 by 24 pixels. Our buttons, tabs and page links start at 40 pixels, with spacing so a near miss lands nowhere.',
+    tags: ['Pointer', 'WCAG 2.5.8'],
+    author: 'maya',
+    date: '2026-10-03',
+    minutes: 4,
+  },
+  {
+    title: 'What a release notes post looks like',
+    href: '/templates/article',
+    topic: 'releases',
+    excerpt:
+      'A walk through the article template: a summary first, then breaking changes, then the upgrade steps with copyable commands.',
+    tags: ['Changelog', 'Templates'],
+    author: 'team',
+    date: '2026-09-26',
+    minutes: 3,
+  },
+  {
+    title: 'Status colors always come with an icon',
+    href: '/knowledge/color/status-colors/feedback/success',
+    topic: 'color',
+    excerpt:
+      'Green, amber, red and teal carry meaning, but never alone. Each status pairs its color with an icon and a word such as "Error".',
+    tags: ['Alerts', 'WCAG 1.4.1'],
+    author: 'priya',
+    date: '2026-09-19',
+    minutes: 4,
+  },
+  {
+    title: 'Tables that sort, filter and scroll 10,000 rows',
+    href: '/knowledge/components/data-display/tables/virtualization',
+    topic: 'components',
+    excerpt:
+      'TanStack Table handles sorting, grouping and filters. TanStack Virtual renders only the rows on screen, so the grid stays quick.',
+    tags: ['Tables', 'TanStack'],
+    author: 'tomas',
+    date: '2026-09-12',
+    minutes: 8,
+  },
+  {
+    title: 'A text-size control that does not flash',
+    href: '/knowledge/accessibility/perception/text-resizing/relative-units',
+    topic: 'typography',
+    excerpt:
+      'A tiny script in the head reads the saved size before first paint. Every size in the kit is in rem, so the whole page scales together.',
+    tags: ['Text size', 'rem'],
+    author: 'daniel',
+    date: '2026-09-05',
+    minutes: 5,
+  },
+  {
+    title: 'Error messages that say how to fix it',
+    href: '/knowledge/accessibility/understanding/forms/error-messages',
+    topic: 'accessibility',
+    excerpt:
+      '"Invalid input" helps nobody. Our form errors name the field, say what is wrong and give an example of a value that works.',
+    tags: ['Forms', 'WCAG 3.3.3'],
+    author: 'maya',
+    date: '2026-08-29',
+    minutes: 5,
+  },
+] satisfies Post[]).sort((a, b) => b.date.localeCompare(a.date));
+
+// Fail the build if a post points at a route that does not exist.
+const cleanPath = (path: string) => path.replace(/\/$/, '') || '/';
+const knownPaths = new Set(allRoutes.map((route) => cleanPath(route.path)));
+for (const post of posts) {
+  if (!knownPaths.has(cleanPath(post.href))) {
+    throw new Error(`Blog template: "${post.title}" links to ${post.href}, which is not a showcase route.`);
+  }
+}
+
+const countFor = (id: TopicId | 'all') =>
+  id === 'all' ? posts.length : posts.filter((post) => post.topic === id).length;
+const tabs = [{ id: 'all' as const, label: 'All posts' }, ...topics].map((tab) => ({
+  ...tab,
+  count: countFor(tab.id),
+}));
+
+const pageCount = Math.ceil(posts.length / PAGE_SIZE);
+const pageNumbers = Array.from({ length: pageCount }, (_, index) => index + 1);
+const pageHref = (page: number) => (page > 1 ? `/templates/blog?page=${page}` : '/templates/blog');
+
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const formatDate = (iso: string) => dateFormat.format(new Date(`${iso}T00:00:00Z`));
+
+const writerIds: AuthorId[] = ['maya', 'daniel', 'priya', 'tomas', 'team'];
+const postCount = (id: AuthorId) => posts.filter((post) => post.author === id).length;
+
+const initialStatus = `Showing posts 1 to ${Math.min(PAGE_SIZE, posts.length)} of ${posts.length} in All posts. Page 1 of ${pageCount}.`;
+
+// Shared classes. No fixed heights on text: min-h plus padding, so text can grow and wrap.
+const tabClass =
+  'inline-flex min-h-10 items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-muted-foreground not-aria-selected:hover:bg-muted not-aria-selected:hover:text-foreground aria-selected:border-input aria-selected:bg-card aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-sm';
+const pagerLinkClass =
+  'inline-flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-foreground no-underline hover:no-underline focus-visible:no-underline hover:text-foreground focus-visible:text-foreground';
+const pagerNumberClass = cn(
+  pagerLinkClass,
+  'not-aria-[current=page]:hover:bg-muted aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:hover:text-primary-foreground aria-[current=page]:focus-visible:text-primary-foreground',
+);
+const pagerEdgeClass = cn(
+  pagerLinkClass,
+  'border-input not-aria-disabled:hover:bg-muted aria-disabled:cursor-not-allowed aria-disabled:border-border aria-disabled:text-muted-foreground aria-disabled:hover:text-muted-foreground',
+);
+const asideCardClass = 'flex flex-col gap-3 rounded-xl border border-border bg-card p-5 text-card-foreground';
+const outlineButtonClass = cn(
+  buttonVariants({ variant: 'outline', size: 'lg' }),
+  'h-auto min-h-10 w-fit border-input px-3 py-2 whitespace-normal hover:bg-accent hover:text-foreground',
+);
+const primaryButtonClass = cn(
+  buttonVariants({ variant: 'default', size: 'lg' }),
+  'h-auto min-h-10 px-4 py-2 text-base whitespace-normal hover:bg-link-hover aria-disabled:cursor-progress',
+);
+---
+
+<BaseLayout title={title} description={description} breadcrumbs={breadcrumbs}>
+  <div class="flex flex-col gap-10">
+    <header class="flex max-w-3xl flex-col gap-3">
+      <p class={cn(badgeVariants({ variant: 'secondary' }), 'h-auto py-1 text-sm')}>Template: blog index</p>
+      <h1 class="text-4xl leading-tight font-bold text-balance">The Clear Paper journal</h1>
+      <p class="text-lg text-muted-foreground">
+        Notes on building interfaces that people with low vision can read all day: contrast, type, color,
+        components and what changed in each release.
+      </p>
+    </header>
+
+    <StatusAlert status="info" title="This is a page template" className="max-w-3xl">
+      The featured post is a real post on the <a href="/blog/">Clear Paper blog</a>. The other posts are
+      samples: each one opens the knowledge page, docs page or template it is about. Writer names are
+      examples.
+    </StatusAlert>
+
+    <ImageHero
+      eyebrow="Featured post: Releases"
+      title="Clear Paper is now a shadcn/ui theme"
+      subtitle="Clear Paper now uses shadcn variable names, so every shadcn component picks up the palette."
+      actions={[
+        { label: 'Read the post', href: '/blog/introducing-clear-paper-on-shadcn/' },
+        { label: 'All release posts', href: '/blog/tags/release/', variant: 'outline' },
+      ]}
+    >
+      <p class="text-sm text-muted-foreground">
+        By Clear Paper team. <time datetime="2026-12-09">December 9, 2026</time>. 2 minute read.
+      </p>
+    </ImageHero>
+
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <!-- Posts: topic tabs, card grid and pagination -->
+      <section aria-labelledby="posts-heading" data-blog class="flex min-w-0 flex-col gap-5">
+        <div class="flex flex-col gap-1">
+          <h2 id="posts-heading" data-results-heading tabindex="-1" class="text-2xl font-semibold">
+            Browse posts by topic
+          </h2>
+          <p class="text-muted-foreground">Use the tabs, or the arrow keys once a tab has focus.</p>
+        </div>
+
+        <div role="tablist" aria-label="Post topics" class="flex flex-wrap gap-1 rounded-xl bg-muted p-1">
+          {
+            tabs.map((tab, index) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${tab.id}`}
+                aria-selected={index === 0 ? 'true' : 'false'}
+                aria-controls="posts-panel"
+                tabindex={index === 0 ? 0 : -1}
+                data-topic={tab.id}
+                data-label={tab.label}
+                class={tabClass}
+              >
+                <span>{tab.label}</span>
+                <span class="rounded-full border border-border bg-background px-2 text-xs font-semibold text-foreground">
+                  {tab.count}
+                  <span class="sr-only"> posts</span>
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div role="tabpanel" id="posts-panel" aria-labelledby="tab-all" class="flex flex-col gap-5">
+          <p data-results-status role="status" class="text-sm text-muted-foreground">{initialStatus}</p>
+
+          <ul class="grid gap-4 md:grid-cols-2">
+            {
+              posts.map((post, index) => {
+                const author = authors[post.author];
+                return (
+                  <li data-post data-topic={post.topic} hidden={index >= PAGE_SIZE}>
+                    <article class="flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5 text-card-foreground">
+                      <p class="text-sm font-semibold text-muted-foreground">{topicLabel.get(post.topic)}</p>
+                      <h3 class="text-lg leading-snug font-semibold">
+                        <a href={post.href}>{post.title}</a>
+                      </h3>
+                      <p class="text-muted-foreground">{post.excerpt}</p>
+                      <ul aria-label="Tags" class="flex flex-wrap gap-1.5">
+                        {post.tags.map((tag) => (
+                          <li class={cn(badgeVariants({ variant: 'outline' }), 'h-auto border-input py-0.5 text-xs')}>
+                            <Tag aria-hidden="true" className="size-3" />
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
+                      <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3 text-sm">
+                        <span class="inline-flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground"
+                          >
+                            {author.initials}
+                          </span>
+                          <span class="font-medium">{author.name}</span>
+                        </span>
+                        <time datetime={post.date} class="text-muted-foreground">
+                          {formatDate(post.date)}
+                        </time>
+                        <span class="inline-flex items-center gap-1 text-muted-foreground">
+                          <Clock aria-hidden="true" className="size-4 shrink-0" />
+                          {post.minutes} min read
+                        </span>
+                      </div>
+                    </article>
+                  </li>
+                );
+              })
+            }
+          </ul>
+
+          <div
+            data-empty
+            hidden
+            class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-input bg-card p-8 text-center"
+          >
+            <span class="flex size-12 items-center justify-center rounded-lg bg-muted text-foreground">
+              <Newspaper aria-hidden="true" className="size-6" />
+            </span>
+            <h3 class="text-lg font-semibold">No case studies yet</h3>
+            <p class="max-w-prose text-muted-foreground">
+              The first case study, about a county library that moved its catalog search to Clear Paper, is
+              still being written. Subscribe below to get it when it is out.
+            </p>
+            <button type="button" data-show-all class={outlineButtonClass}>Show all posts</button>
+          </div>
+
+          <nav aria-label="Post pages" data-pager>
+            <ul class="flex flex-wrap items-center justify-center gap-1">
+              <li>
+                <a role="link" data-prev aria-disabled="true" class={pagerEdgeClass}>
+                  <ChevronLeft aria-hidden="true" className="size-4 shrink-0" />
+                  <span>Previous</span>
+                </a>
+              </li>
+              {
+                pageNumbers.map((page) => (
+                  <li>
+                    <a
+                      href={pageHref(page)}
+                      data-page-link={page}
+                      aria-label={`Page ${page}`}
+                      aria-current={page === 1 ? 'page' : undefined}
+                      class={pagerNumberClass}
+                    >
+                      {page}
+                    </a>
+                  </li>
+                ))
+              }
+              <li>
+                <a role="link" data-next href={pageHref(2)} class={pagerEdgeClass}>
+                  <span>Next</span>
+                  <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </section>
+
+      <!-- Aside: tags, writers and the feed -->
+      <aside aria-label="About the journal" class="flex flex-col gap-6">
+        <section aria-labelledby="tags-heading" class={asideCardClass}>
+          <h2 id="tags-heading" class="text-lg font-semibold">Tags on the live blog</h2>
+          <p class="text-sm text-muted-foreground">These open the real tag pages on the Clear Paper blog.</p>
+          <ul class="flex flex-wrap gap-2">
+            <li>
+              <a
+                href="/blog/tags/release/"
+                class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-input bg-background px-3 py-2 text-sm hover:bg-accent"
+              >
+                <Tag aria-hidden="true" className="size-4 shrink-0" />release
+              </a>
+            </li>
+            <li>
+              <a
+                href="/blog/tags/shadcn/"
+                class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-input bg-background px-3 py-2 text-sm hover:bg-accent"
+              >
+                <Tag aria-hidden="true" className="size-4 shrink-0" />shadcn
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="writers-heading" class={asideCardClass}>
+          <h2 id="writers-heading" class="text-lg font-semibold">Writers</h2>
+          <ul class="flex flex-col gap-3">
+            {
+              writerIds.map((id) => {
+                const author = authors[id];
+                return (
+                  <li class="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
+                    >
+                      {author.initials}
+                    </span>
+                    <span class="flex min-w-0 flex-col">
+                      {author.href ? (
+                        <a href={author.href} class="font-medium">
+                          {author.name}
+                        </a>
+                      ) : (
+                        <span class="font-medium">{author.name}</span>
+                      )}
+                      <span class="text-sm text-muted-foreground">
+                        {author.role}, {postCount(id)} {postCount(id) === 1 ? 'post' : 'posts'}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </section>
+
+        <section aria-labelledby="feed-heading" class={asideCardClass}>
+          <h2 id="feed-heading" class="text-lg font-semibold">Follow in a feed reader</h2>
+          <p class="text-sm text-muted-foreground">
+            The blog publishes an RSS feed. Paste its address into any feed reader.
+          </p>
+          <a href="/blog/rss.xml" class="inline-flex min-h-10 items-center gap-2 font-medium">
+            <Rss aria-hidden="true" className="size-4 shrink-0" />
+            Open the RSS feed
+          </a>
+          <button type="button" data-copy-feed class={outlineButtonClass}>
+            <Copy aria-hidden="true" className="size-4 shrink-0" />
+            Copy feed address
+          </button>
+          <p data-copy-feed-status role="status" class="text-sm"></p>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Newsletter signup -->
+    <section
+      aria-labelledby="newsletter-heading"
+      class="grid gap-6 rounded-xl border border-border bg-secondary p-6 text-secondary-foreground md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-8"
+    >
+      <div class="flex flex-col gap-3">
+        <span class="flex size-12 items-center justify-center rounded-lg bg-card text-primary">
+          <Mail aria-hidden="true" className="size-6" />
+        </span>
+        <h2 id="newsletter-heading" class="text-2xl font-semibold">Get new posts by email</h2>
+        <p>
+          One short email when a post is out, at most once a week. Every email has a one-click unsubscribe
+          link.
+        </p>
+        <p class="text-sm text-muted-foreground">
+          Template: nothing is sent. Try an address at example.com to see the error state, or subscribe the
+          same address twice to see the warning.
+        </p>
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-4">
+        <form data-newsletter novalidate aria-labelledby="newsletter-heading" class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="nl-email" class="text-sm font-medium">Email address</label>
+            <p id="nl-email-hint" class="text-sm text-muted-foreground">For example, ana@harborpine.co</p>
+            <Input
+              id="nl-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              required
+              aria-describedby="nl-email-hint"
+              className="h-auto min-h-10 bg-card py-2 md:text-base"
+            />
+            <p id="nl-email-error" data-email-error hidden class="flex items-start gap-2 text-sm text-destructive">
+              <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span><span class="font-semibold">Error:</span> <span data-email-error-text></span></span>
+            </p>
+          </div>
+
+          <fieldset class="flex flex-col gap-2">
+            <legend class="mb-1 text-sm font-medium">Topics (optional, all topics if none)</legend>
+            <div class="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+              {
+                topics.map((topic) => (
+                  <label class="flex min-h-10 items-center gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      name="topics"
+                      value={topic.id}
+                      data-label={topic.label}
+                      class="size-5 shrink-0 accent-primary"
+                    />
+                    {topic.label}
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <button type="submit" data-newsletter-submit class={cn(primaryButtonClass, 'w-fit')}>
+            <span data-spinner hidden>
+              <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+            </span>
+            <span data-submit-label>Subscribe</span>
+          </button>
+          <p data-newsletter-progress role="status" class="sr-only"></p>
+        </form>
+
+        <div data-newsletter-alert="success" tabindex="-1" hidden>
+          <StatusAlert status="success" title="You are subscribed">
+            We sent a confirmation link to <strong data-alert-email></strong>. You will get posts about
+            <span data-alert-topics>every topic</span>.
+          </StatusAlert>
+        </div>
+        <div data-newsletter-alert="warning" tabindex="-1" hidden>
+          <StatusAlert status="warning" title="You are already on the list">
+            <strong data-alert-email></strong> is already subscribed. To change your topics, use the link at
+            the bottom of any email.
+          </StatusAlert>
+        </div>
+        <div data-newsletter-alert="error" tabindex="-1" hidden>
+          <StatusAlert status="error" title="We could not subscribe that address">
+            The domain <strong data-alert-domain></strong> is reserved for examples and cannot receive email.
+            Use an address you can open, then try again.
+          </StatusAlert>
+        </div>
+      </div>
+    </section>
+
+    <p>
+      <a href="/templates" class="inline-flex items-center gap-1 font-medium">
+        Back to all templates
+        <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+      </a>
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  const PAGE_SIZE = 6;
+
+  interface ViewState {
+    topic: string;
+    page: number;
+  }
+
+  // Topic tabs and pagination. The view lives in the URL (?topic=&page=), so
+  // Back and Forward work and a filtered page can be shared.
+  function initPosts(blog: HTMLElement) {
+    const tabs = Array.from(blog.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panel = blog.querySelector<HTMLElement>('[role="tabpanel"]');
+    const posts = Array.from(blog.querySelectorAll<HTMLElement>('[data-post]'));
+    const empty = blog.querySelector<HTMLElement>('[data-empty]');
+    const status = blog.querySelector<HTMLElement>('[data-results-status]');
+    const heading = blog.querySelector<HTMLElement>('[data-results-heading]');
+    const pager = blog.querySelector<HTMLElement>('[data-pager]');
+    const pageLinks = Array.from(blog.querySelectorAll<HTMLAnchorElement>('[data-page-link]'));
+    const prev = blog.querySelector<HTMLAnchorElement>('[data-prev]');
+    const next = blog.querySelector<HTMLAnchorElement>('[data-next]');
+    const showAll = blog.querySelector<HTMLButtonElement>('[data-show-all]');
+    if (!panel || !empty || !status || !heading || !pager || !prev || !next || tabs.length === 0) return;
+
+    const topicIds = tabs.map((tab) => tab.dataset.topic ?? '');
+
+    const hrefFor = ({ topic, page }: ViewState): string => {
+      const params = new URLSearchParams();
+      if (topic !== 'all') params.set('topic', topic);
+      if (page > 1) params.set('page', String(page));
+      const query = params.toString();
+      return `${window.location.pathname}${query ? `?${query}` : ''}`;
+    };
+
+    const readState = (): ViewState => {
+      const params = new URLSearchParams(window.location.search);
+      const topic = params.get('topic') ?? 'all';
+      const page = Number.parseInt(params.get('page') ?? '1', 10);
+      return {
+        topic: topicIds.includes(topic) ? topic : 'all',
+        page: Number.isFinite(page) && page > 0 ? page : 1,
+      };
+    };
+
+    const setEdge = (link: HTMLAnchorElement, href: string | null) => {
+      if (href === null) {
+        link.removeAttribute('href');
+        link.setAttribute('aria-disabled', 'true');
+      } else {
+        link.href = href;
+        link.removeAttribute('aria-disabled');
+      }
+    };
+
+    const render = ({ topic, page: wanted }: ViewState) => {
+      let label = 'All posts';
+      for (const tab of tabs) {
+        const selected = tab.dataset.topic === topic;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected) {
+          label = tab.dataset.label ?? label;
+          panel.setAttribute('aria-labelledby', tab.id);
+        }
+      }
+
+      const matches = posts.filter((post) => topic === 'all' || post.dataset.topic === topic);
+      const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+      const page = Math.min(wanted, pages);
+      const start = (page - 1) * PAGE_SIZE;
+      const shown = new Set(matches.slice(start, start + PAGE_SIZE));
+      for (const post of posts) post.hidden = !shown.has(post);
+
+      empty.hidden = matches.length > 0;
+      pager.hidden = pages <= 1;
+      for (const link of pageLinks) {
+        const number = Number(link.dataset.pageLink);
+        const item = link.closest('li');
+        if (item) item.hidden = number > pages;
+        link.href = hrefFor({ topic, page: number });
+        if (number === page) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+      setEdge(prev, page > 1 ? hrefFor({ topic, page: page - 1 }) : null);
+      setEdge(next, page < pages ? hrefFor({ topic, page: page + 1 }) : null);
+
+      status.textContent =
+        matches.length === 0
+          ? `No posts in ${label} yet.`
+          : `Showing posts ${start + 1} to ${start + shown.size} of ${matches.length} in ${label}. Page ${page} of ${pages}.`;
+    };
+
+    const selectTab = (tab: HTMLButtonElement) => {
+      const topic = tab.dataset.topic ?? 'all';
+      if (readState().topic === topic && tab.getAttribute('aria-selected') === 'true') return;
+      window.history.pushState(null, '', hrefFor({ topic, page: 1 }));
+      render(readState());
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', (event) => {
+        const index = tabs.indexOf(tab);
+        let target: number | null = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') target = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+          target = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') target = 0;
+        else if (event.key === 'End') target = tabs.length - 1;
+        if (target === null) return;
+        event.preventDefault();
+        tabs[target].focus();
+        selectTab(tabs[target]);
+      });
+    }
+
+    pager.addEventListener('click', (event) => {
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      window.history.pushState(null, '', link.href);
+      render(readState());
+      heading.focus();
+    });
+
+    showAll?.addEventListener('click', () => {
+      tabs[0].focus();
+      selectTab(tabs[0]);
+    });
+
+    window.addEventListener('popstate', () => render(readState()));
+    render(readState());
+  }
+
+  // Newsletter: validation on submit, live re-validation after a first error,
+  // a loading state, then a success, warning or error result.
+  function initNewsletter(form: HTMLFormElement) {
+    const email = form.querySelector<HTMLInputElement>('input[name="email"]');
+    const errorBox = form.querySelector<HTMLElement>('[data-email-error]');
+    const errorText = form.querySelector<HTMLElement>('[data-email-error-text]');
+    const submit = form.querySelector<HTMLButtonElement>('[data-newsletter-submit]');
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]');
+    const spinner = form.querySelector<HTMLElement>('[data-spinner]');
+    const progress = form.querySelector<HTMLElement>('[data-newsletter-progress]');
+    if (!email || !errorBox || !errorText || !submit || !submitLabel || !spinner || !progress) return;
+
+    const alerts = {
+      success: document.querySelector<HTMLElement>('[data-newsletter-alert="success"]'),
+      warning: document.querySelector<HTMLElement>('[data-newsletter-alert="warning"]'),
+      error: document.querySelector<HTMLElement>('[data-newsletter-alert="error"]'),
+    };
+    type Result = keyof typeof alerts;
+
+    const hintId = 'nl-email-hint';
+    const subscribed = new Set<string>();
+    let validateLive = false;
+    let busy = false;
+
+    const problemWith = (value: string): string | null => {
+      if (value === '') return 'Enter your email address.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+        return 'Enter an email address with an @ and a domain, such as ana@harborpine.co.';
+      }
+      return null;
+    };
+
+    const isReserved = (domain: string) =>
+      /(^|\.)example\.(com|net|org)$/.test(domain) || /\.(test|example|invalid|localhost)$/.test(domain);
+
+    const showProblem = (message: string | null) => {
+      errorBox.hidden = message === null;
+      errorText.textContent = message ?? '';
+      if (message) {
+        email.setAttribute('aria-invalid', 'true');
+        email.setAttribute('aria-describedby', `${hintId} ${errorBox.id}`);
+      } else {
+        email.removeAttribute('aria-invalid');
+        email.setAttribute('aria-describedby', hintId);
+      }
+    };
+
+    const hideAlerts = () => {
+      for (const alert of Object.values(alerts)) if (alert) alert.hidden = true;
+    };
+
+    const showAlert = (result: Result, fill: (alert: HTMLElement) => void) => {
+      const alert = alerts[result];
+      if (!alert) return;
+      fill(alert);
+      alert.hidden = false;
+      alert.focus();
+    };
+
+    const setBusy = (next: boolean) => {
+      busy = next;
+      form.setAttribute('aria-busy', String(next));
+      if (next) submit.setAttribute('aria-disabled', 'true');
+      else submit.removeAttribute('aria-disabled');
+      spinner.hidden = !next;
+      submitLabel.textContent = next ? 'Subscribing...' : 'Subscribe';
+      progress.textContent = next ? 'Loading: subscribing your address.' : '';
+    };
+
+    email.addEventListener('input', () => {
+      if (validateLive) showProblem(problemWith(email.value.trim()));
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (busy) return;
+      hideAlerts();
+
+      const value = email.value.trim();
+      const problem = problemWith(value);
+      showProblem(problem);
+      if (problem) {
+        validateLive = true;
+        email.focus();
+        return;
+      }
+
+      const address = value.toLowerCase();
+      const domain = address.slice(address.lastIndexOf('@') + 1);
+      const chosen = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="topics"]:checked')).map(
+        (box) => box.dataset.label ?? box.value,
+      );
+
+      setBusy(true);
+      // A short wait stands in for the request a real site would send.
+      window.setTimeout(() => {
+        setBusy(false);
+        if (isReserved(domain)) {
+          showAlert('error', (alert) => {
+            const slot = alert.querySelector<HTMLElement>('[data-alert-domain]');
+            if (slot) slot.textContent = domain;
+          });
+          email.setAttribute('aria-invalid', 'true');
+          return;
+        }
+        if (subscribed.has(address)) {
+          showAlert('warning', (alert) => {
+            const slot = alert.querySelector<HTMLElement>('[data-alert-email]');
+            if (slot) slot.textContent = value;
+          });
+          return;
+        }
+        subscribed.add(address);
+        showAlert('success', (alert) => {
+          const emailSlot = alert.querySelector<HTMLElement>('[data-alert-email]');
+          const topicSlot = alert.querySelector<HTMLElement>('[data-alert-topics]');
+          if (emailSlot) emailSlot.textContent = value;
+          if (topicSlot) topicSlot.textContent = chosen.length > 0 ? chosen.join(', ') : 'every topic';
+        });
+        form.reset();
+        validateLive = false;
+        showProblem(null);
+      }, 900);
+    });
+  }
+
+  // Copy the feed address, with a text result for every outcome.
+  function initFeedCopy() {
+    const button = document.querySelector<HTMLButtonElement>('[data-copy-feed]');
+    const status = document.querySelector<HTMLElement>('[data-copy-feed-status]');
+    if (!button || !status) return;
+    button.addEventListener('click', () => {
+      const address = new URL('/blog/rss.xml', window.location.origin).href;
+      if (!navigator.clipboard) {
+        status.textContent = `Copy is not available here. The address is ${address}`;
+        return;
+      }
+      navigator.clipboard.writeText(address).then(
+        () => {
+          status.textContent = 'Success: feed address copied.';
+        },
+        () => {
+          status.textContent = `Error: could not copy. The address is ${address}`;
+        },
+      );
+    });
+  }
+
+  const blog = document.querySelector<HTMLElement>('[data-blog]');
+  if (blog) initPosts(blog);
+  const newsletter = document.querySelector<HTMLFormElement>('[data-newsletter]');
+  if (newsletter) initNewsletter(newsletter);
+  initFeedCopy();
+</script>

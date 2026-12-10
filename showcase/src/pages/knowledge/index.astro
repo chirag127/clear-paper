@@ -1,0 +1,202 @@
+---
+// Knowledge base home: the 5 top categories of knowledgeTree as cards,
+// a few starting guides and a keyboard tip for the command palette.
+// Every link comes from knowledgeTree, so each one points at a real page.
+import {
+  Accessibility,
+  ArrowRight,
+  BookOpen,
+  LayoutTemplate,
+  type LucideIcon,
+  Palette,
+  Shapes,
+  Type,
+} from 'lucide-react';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { findTrail, flattenTree, knowledgeTree, type NavNode } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const iconMap: Record<string, LucideIcon> = { Accessibility, LayoutTemplate, Palette, Shapes, Type };
+const iconFor = (node: NavNode): LucideIcon => (node.icon && iconMap[node.icon]) || BookOpen;
+
+const categoryIntro: Record<string, string> = {
+  '/knowledge/accessibility':
+    'How people with low vision, motor and cognitive disabilities perceive, operate and understand a page, mapped to WCAG 2.2.',
+  '/knowledge/typography': 'Typefaces, text layout and code text for long, comfortable reading.',
+  '/knowledge/color': 'The Clear Paper palette, status colors and chart colors, with the contrast of each pair.',
+  '/knowledge/layout':
+    'Navigation, page structure and responsive rules that keep pages usable at any size and zoom level.',
+  '/knowledge/components':
+    'Inputs, overlays, tables and charts, with the keyboard and screen reader behavior each one needs.',
+};
+
+const isLeaf = (node: NavNode): boolean => !node.children?.length;
+const countLeaves = (node: NavNode): number =>
+  isLeaf(node) ? 1 : (node.children ?? []).reduce((sum, child) => sum + countLeaves(child), 0);
+
+const all = flattenTree(knowledgeTree);
+const stats = [
+  { value: knowledgeTree.length, label: 'categories' },
+  { value: all.filter(({ trail }) => trail.length === 2).length, label: 'subcategories' },
+  { value: all.filter(({ trail }) => trail.length === 3).length, label: 'topics' },
+  { value: all.filter(({ node }) => isLeaf(node)).length, label: 'guides with sources' },
+];
+
+// Starting points. Entries whose page no longer exists are dropped, so no link breaks.
+const startHere = [
+  {
+    href: '/knowledge/accessibility/perception/contrast/text-contrast',
+    note: 'The 4.5:1 rule, what counts as large text, and which surfaces to test.',
+  },
+  {
+    href: '/knowledge/accessibility/operation/keyboard/focus-visible',
+    note: 'Why the focus ring is never removed, and what WCAG 2.2 added.',
+  },
+  {
+    href: '/knowledge/typography/text-layout/measure/line-length',
+    note: 'How long a line of body text should be, and how to set it with ch units.',
+  },
+  {
+    href: '/knowledge/color/palette/text-colors/link-colors',
+    note: 'Links without underlines: the 3:1 rule against body text.',
+  },
+  {
+    href: '/knowledge/layout/responsive-design/breakpoints/high-zoom',
+    note: 'What happens to a desktop layout at 200% and 400% zoom.',
+  },
+  {
+    href: '/knowledge/components/data-display/charts/table-fallback',
+    note: 'Why every chart also needs its data as a table.',
+  },
+].flatMap((item) => {
+  const trail = findTrail(knowledgeTree, item.href);
+  const node = trail?.at(-1);
+  return node && trail ? [{ ...item, label: node.label, category: trail[0].label }] : [];
+});
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Knowledge', href: '/knowledge' },
+];
+---
+
+<BaseLayout
+  title="Knowledge"
+  description="Short, sourced guides on accessibility, typography, color, layout and components for readable interfaces."
+  sidebar={knowledgeTree}
+  breadcrumbs={breadcrumbs}
+>
+  <header class="max-w-prose">
+    <h1 class="text-3xl font-semibold tracking-tight">Knowledge base</h1>
+    <p class="mt-4 text-lg leading-relaxed">
+      Short guides on building readable, accessible interfaces with Clear Paper. Each guide gives the rule,
+      the key points, how to apply it, and the sources behind it.
+    </p>
+  </header>
+
+  <section aria-labelledby="kb-stats" class="mt-6">
+    <h2 id="kb-stats" class="sr-only">Knowledge base in numbers</h2>
+    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {
+        stats.map((stat) => (
+          <div class="flex flex-col rounded-lg border border-border bg-card px-4 py-3">
+            <dt class="text-sm text-muted-foreground">{stat.label}</dt>
+            <dd class="order-first text-2xl font-semibold">{stat.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <p class="mt-6 max-w-prose text-sm text-muted-foreground">
+    Tip: press
+    <kbd class="rounded border border-input bg-card px-1.5 py-0.5 font-mono text-foreground">Ctrl</kbd>
+    +
+    <kbd class="rounded border border-input bg-card px-1.5 py-0.5 font-mono text-foreground">K</kbd>
+    (or
+    <kbd class="rounded border border-input bg-card px-1.5 py-0.5 font-mono text-foreground">Cmd</kbd>
+    +
+    <kbd class="rounded border border-input bg-card px-1.5 py-0.5 font-mono text-foreground">K</kbd>
+    on a Mac) to jump to any page. On wide screens the sidebar filter narrows the tree as you type.
+  </p>
+
+  <section aria-labelledby="kb-categories" class="mt-10">
+    <h2 id="kb-categories" class="text-2xl font-semibold">Categories</h2>
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {
+        knowledgeTree.map((category) => {
+          const Icon = iconFor(category);
+          const subs = category.children ?? [];
+          return (
+            <li>
+              <Card className="h-full">
+                <CardHeader>
+                  <div class="flex items-start gap-3">
+                    <Icon aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-primary" />
+                    <CardTitle className="text-lg font-semibold">
+                      <h3>
+                        <a href={category.href}>{category.label}</a>
+                      </h3>
+                    </CardTitle>
+                  </div>
+                  <CardDescription className="text-base text-muted-foreground">
+                    {categoryIntro[category.href] ?? `Guides about ${category.label.toLowerCase()}.`}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex-1">
+                  {subs.length > 0 ? (
+                    <>
+                      <p class="text-sm font-medium" id={`kb-sub-${category.href.split('/').at(-1)}`}>
+                        Subcategories
+                      </p>
+                      <ul class="mt-2 space-y-1" aria-labelledby={`kb-sub-${category.href.split('/').at(-1)}`}>
+                        {subs.map((sub) => (
+                          <li>
+                            <a href={sub.href} class="inline-flex min-h-6 items-center">
+                              {sub.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <p class="text-sm text-muted-foreground">No subcategories yet.</p>
+                  )}
+                </CardContent>
+                <CardFooter className="text-sm text-muted-foreground">
+                  {countLeaves(category)} guides
+                </CardFooter>
+              </Card>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  {
+    startHere.length > 0 && (
+      <section aria-labelledby="kb-start" class="mt-10">
+        <h2 id="kb-start" class="text-2xl font-semibold">
+          Start here
+        </h2>
+        <p class="mt-2 max-w-prose text-muted-foreground">Six guides that cover the rules used most in Clear Paper.</p>
+        <ul class="mt-4 grid gap-3 md:grid-cols-2">
+          {startHere.map((item) => (
+            <li class="relative rounded-lg border border-input bg-card p-4 has-[a:hover]:border-primary has-[a:focus-visible]:border-primary">
+              <p class="text-sm text-muted-foreground">{item.category}</p>
+              <a
+                href={item.href}
+                class="mt-1 inline-flex items-center gap-1 font-medium after:absolute after:inset-0 after:content-['']"
+              >
+                {item.label}
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </a>
+              <p class="mt-1 text-sm">{item.note}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</BaseLayout>

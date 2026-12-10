@@ -1,0 +1,129 @@
+---
+// Pricing template: three plans plus Enterprise, a monthly and yearly switch,
+// a feature comparison table, FAQs and a contact sales Dialog.
+// The React islands live in ./_pricing. The underscore keeps them out of routing.
+import { CheckIcon, MinusIcon } from 'lucide-react';
+import { StatusAlert } from '@/components/cp/StatusAlert';
+import { buttonVariants } from '@/components/ui/button';
+import type { Crumb } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ContactSalesDialog } from './_pricing/ContactSalesDialog';
+import { PricingFaq } from './_pricing/PricingFaq';
+import { PricingPlans } from './_pricing/PricingPlans';
+import { comparison, planNames } from './_pricing/pricing-data';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: 'Pricing', href: '/templates/pricing' },
+];
+---
+
+<BaseLayout
+  title="Pricing"
+  description="Pricing page template: three plans plus Enterprise, a monthly and yearly switch, a feature comparison table, FAQs and a contact form."
+  breadcrumbs={breadcrumbs}
+>
+  <header class="max-w-3xl">
+    <h1 class="text-4xl font-semibold tracking-tight text-balance">Simple plans for teams that write docs</h1>
+    <p class="mt-4 text-lg text-muted-foreground">
+      Folio hosts your product documentation. Start free, then pay per editor. Readers are always free, on
+      every plan.
+    </p>
+  </header>
+
+  <StatusAlert status="info" title="This is a page template" className="mt-6 max-w-3xl">
+    Folio is a sample product and the prices are examples. The contact form sends nothing.
+  </StatusAlert>
+
+  <section aria-labelledby="plans-heading" class="mt-10">
+    <h2 id="plans-heading" class="mb-4 text-2xl font-semibold">Choose a plan</h2>
+    <PricingPlans client:load />
+  </section>
+
+  <section aria-labelledby="compare-heading" class="mt-16">
+    <h2 id="compare-heading" class="text-2xl font-semibold">Compare every feature</h2>
+    <p class="mt-2 max-w-prose text-base text-muted-foreground">
+      Every plan includes the same editor, search and reading tools. Higher plans add sites, security and
+      faster support.
+    </p>
+    <div
+      role="region"
+      aria-labelledby="compare-heading"
+      tabindex="0"
+      class="relative mt-6 overflow-x-auto rounded-lg border bg-card"
+    >
+      <table class="w-full min-w-[44rem] border-collapse text-left text-base">
+        <caption class="sr-only">Features included in Starter, Team, Business and Enterprise</caption>
+        <thead class="bg-secondary">
+          <tr>
+            <th scope="col" class="w-1/3 px-4 py-3 font-semibold">Feature</th>
+            {planNames.map((name) => <th scope="col" class="px-4 py-3 font-semibold">{name}</th>)}
+          </tr>
+        </thead>
+        {
+          comparison.map((group) => (
+            <tbody>
+              <tr class="border-t">
+                <th scope="rowgroup" colspan={planNames.length + 1} class="bg-muted/50 px-4 py-2 font-semibold">
+                  {group.label}
+                </th>
+              </tr>
+              {group.rows.map((row) => (
+                <tr class="border-t">
+                  <th scope="row" class="px-4 py-3 font-normal">
+                    {row.feature}
+                  </th>
+                  {row.values.map((value) => (
+                    <td class="px-4 py-3">
+                      {typeof value === 'string' ? (
+                        value
+                      ) : value ? (
+                        <span class="inline-flex items-center gap-1.5">
+                          <CheckIcon aria-hidden="true" className="size-5 text-success" />
+                          <span class="sr-only">Included</span>
+                        </span>
+                      ) : (
+                        <span class="inline-flex items-center gap-1.5">
+                          <MinusIcon aria-hidden="true" className="size-5 text-muted-foreground" />
+                          <span class="sr-only">Not included</span>
+                        </span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          ))
+        }
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-heading" class="mt-16 max-w-3xl">
+    <h2 id="faq-heading" class="mb-4 text-2xl font-semibold">Questions about billing</h2>
+    <PricingFaq client:visible />
+  </section>
+
+  <section aria-labelledby="help-heading" class="mt-16 max-w-3xl rounded-xl bg-secondary p-6 sm:p-8">
+    <h2 id="help-heading" class="text-2xl font-semibold">Still deciding?</h2>
+    <p class="mt-2 max-w-prose text-base">
+      Talk to our sales team about volume pricing, security reviews and help with moving your docs. We reply
+      within one business day.
+    </p>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <ContactSalesDialog client:visible triggerLabel="Talk to sales" topic="pricing for your team" />
+      <a
+        href="/templates"
+        class={buttonVariants({
+          variant: 'outline',
+          size: 'lg',
+          className:
+            'border-input text-foreground hover:text-foreground hover:no-underline focus-visible:text-foreground',
+        })}
+      >
+        Browse all templates
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,30 @@
+---
+// Dashboard template: a dense sales dashboard for a fictional stationery shop.
+// The whole dashboard is one React island, because the DataGrid and the
+// charts take functions (formatters, row ids) that Astro cannot serialize.
+import DashboardApp from '@/components/templates/dashboard/DashboardApp';
+import type { Crumb } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: 'Dashboard', href: '/templates/dashboard' },
+];
+---
+
+<BaseLayout
+  title="Dashboard"
+  description="A dense sales dashboard: date and region filters, eight key figures, four ECharts, a 200-row data grid, an activity feed and loading, empty and error states."
+  breadcrumbs={breadcrumbs}
+  wide
+>
+  <div class="mb-6 flex max-w-[56ch] flex-col gap-2">
+    <h1 class="text-3xl font-semibold">Sales dashboard</h1>
+    <p class="text-muted-foreground">
+      Paper &amp; Pine is a fictional online stationery shop. Filter its last 180 days of orders by date,
+      region and category. Every figure, chart and row below updates from the same sample data.
+    </p>
+  </div>
+  <DashboardApp client:load />
+</BaseLayout>

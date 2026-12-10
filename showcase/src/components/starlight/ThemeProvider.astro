@@ -1,0 +1,8 @@
+---
+// Clear Paper is light only. Replaces Starlight's ThemeProvider, which would
+// switch to dark when the system prefers dark.
+---
+
+<script is:inline>
+  document.documentElement.dataset.theme = 'light';
+</script>

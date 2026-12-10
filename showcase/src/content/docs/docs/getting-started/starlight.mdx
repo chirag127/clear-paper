@@ -1,0 +1,168 @@
+---
+title: Install for Astro Starlight
+description: Apply the Clear Paper light theme to Astro Starlight documentation and starlight-blog.
+sidebar:
+  label: Astro Starlight
+  order: 2
+---
+
+import { Aside, FileTree, Steps } from '@astrojs/starlight/components';
+
+This documentation site and the [Clear Paper blog](/blog/) run on Astro 7, `@astrojs/starlight`, and `starlight-blog` styled with `web/starlight-theme.css`.
+
+## How `starlight-theme.css` works
+
+Starlight styles its layout, sidebar, search modal, table of contents, and callouts with `--sl-color-*` variables.
+`web/starlight-theme.css` maps every Starlight variable to the Clear Paper palette so you do not have to maintain overrides by hand:
+
+- Page background (`--sl-color-bg`), nav bar, and sidebar use `#FAF7F0`.
+- Elevated panels and code surfaces (`--sl-color-gray-7`) use `#FFFDF8`; inline code (`--sl-color-bg-inline-code`) uses `#F1EBDD`.
+- Accent links use `#2F5FD0` at rest with no underline, and `#1F45A8` with an underline on hover and `:focus-visible`.
+- Every callout pair (`note`, `tip`, `caution`, `danger`) uses tinted paper backgrounds paired with text at 5.28:1 to 6.92:1 contrast.
+- All values apply on `:root` regardless of `data-theme`, keeping the site light-only.
+
+## Setup steps
+
+<Steps>
+
+1. **Install Starlight and the font packages**
+
+   ```sh
+   npm install @astrojs/starlight @fontsource-variable/atkinson-hyperlegible-next @fontsource-variable/atkinson-hyperlegible-mono
+   ```
+
+   If you also want a blog under `/blog/`, install `starlight-blog`:
+
+   ```sh
+   npm install starlight-blog
+   ```
+
+2. **Add light-only Starlight component overrides**
+
+   Starlight's default `ThemeProvider` reads `prefers-color-scheme: dark` and switches `data-theme` to `dark`. Replace both `ThemeProvider` and `ThemeSelect` so the theme stays light and the dark/light picker is removed.
+
+   <FileTree>
+   - public/
+     - cp-init.js
+   - src/
+     - components/
+       - starlight/
+         - ThemeProvider.astro
+         - ThemeSelect.astro
+     - content/
+       - docs/
+         - docs/
+           - index.mdx
+         - blog/
+           - first-post.md
+     - content.config.ts
+     - styles/
+       - starlight-theme.css
+   - astro.config.mjs
+   </FileTree>
+
+   `src/components/starlight/ThemeProvider.astro`:
+
+   ```astro
+   ---
+   // Clear Paper is light only. Always pin Starlight to data-theme="light".
+   ---
+
+   <script is:inline>
+     document.documentElement.dataset.theme = 'light';
+   </script>
+   ```
+
+   `src/components/starlight/ThemeSelect.astro` (replace the picker with site links or leave it empty):
+
+   ```astro
+   <nav class="cp-sl-links" aria-label="Site">
+     <a href="/">Home</a>
+     <a href="/blog/">Blog</a>
+   </nav>
+   ```
+
+3. **Wire `starlight-theme.css` in `astro.config.mjs`**
+
+   Load the two font packages before `starlight-theme.css` in `customCss`. Load `/cp-init.js` in `head` so Starlight pages honor the same `cp-text-size` preference as the rest of your site.
+
+   ```js
+   import { readFileSync } from 'node:fs';
+   import starlight from '@astrojs/starlight';
+   import { defineConfig } from 'astro/config';
+   import starlightBlog from 'starlight-blog';
+
+   const clearPaperCodeTheme = {
+     ...JSON.parse(readFileSync('./clear-paper-color-theme.json', 'utf8')),
+     name: 'clear-paper',
+     type: 'light',
+   };
+
+   export default defineConfig({
+     integrations: [
+       starlight({
+         title: 'Clear Paper',
+         customCss: [
+           '@fontsource-variable/atkinson-hyperlegible-next',
+           '@fontsource-variable/atkinson-hyperlegible-mono',
+           './src/styles/starlight-theme.css',
+         ],
+         expressiveCode: {
+           themes: [clearPaperCodeTheme],
+           useStarlightDarkModeSwitch: false,
+           useStarlightUiThemeColors: false,
+           styleOverrides: {
+             borderRadius: '0.5rem',
+             borderColor: 'var(--sl-color-gray-5)',
+             codeBackground: 'var(--sl-color-gray-7)',
+           },
+         },
+         head: [{ tag: 'script', attrs: { src: '/cp-init.js' } }],
+         components: {
+           ThemeProvider: './src/components/starlight/ThemeProvider.astro',
+           ThemeSelect: './src/components/starlight/ThemeSelect.astro',
+         },
+         plugins: [
+           starlightBlog({
+             prefix: 'blog',
+             title: 'Blog',
+             navigation: 'none',
+           }),
+         ],
+       }),
+     ],
+   });
+   ```
+
+4. **Extend the content schema for `starlight-blog`**
+
+   If you enable `starlight-blog`, extend Starlight's `docsSchema` in `src/content.config.ts`:
+
+   ```ts
+   import { docsLoader } from '@astrojs/starlight/loaders';
+   import { docsSchema } from '@astrojs/starlight/schema';
+   import { defineCollection } from 'astro:content';
+   import { blogSchema } from 'starlight-blog/schema';
+
+   export const collections = {
+     docs: defineCollection({
+       loader: docsLoader(),
+       schema: docsSchema({
+         extend: (context) => blogSchema(context),
+       }),
+     }),
+   };
+   ```
+
+</Steps>
+
+## Keeping Starlight and Tailwind CSS 4 side by side
+
+<Aside type="tip" title="Avoid leaking Tailwind Preflight into Starlight">
+If one Astro project serves both shadcn/ui pages (using Tailwind CSS 4) and Starlight docs, import `globals.css` only in your shadcn layout (`BaseLayout.astro`). Let Starlight load only `starlight-theme.css` through `customCss` so Tailwind's Preflight reset never strips margins from Starlight's Markdown headings and lists.
+</Aside>
+
+## Code blocks stay light only
+
+By default, Starlight configures Expressive Code with both a dark and a light Night Owl theme.
+Passing Clear Paper's single light VS Code theme (`vscode-extension/themes/clear-paper-color-theme.json`) with `useStarlightDarkModeSwitch: false` guarantees that every fenced code block renders with warm paper surfaces and syntax tokens verified at 4.5:1 or better. This holds even before client scripts run.

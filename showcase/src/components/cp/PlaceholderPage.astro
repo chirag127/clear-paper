@@ -1,0 +1,23 @@
+---
+// Shared body for placeholder routes. Page agents replace each route.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { Crumb } from '@/data/nav';
+
+interface Props {
+  title: string;
+  description: string;
+  wide?: boolean;
+}
+
+const { title, description, wide } = Astro.props;
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: title, href: Astro.url.pathname.replace(/\/$/, '') },
+];
+---
+
+<BaseLayout title={title} description={description} breadcrumbs={breadcrumbs} wide={wide}>
+  <h1 class="text-3xl font-semibold">{title}</h1>
+  <p class="mt-4 max-w-prose">{description}</p>
+  <slot />
+</BaseLayout>

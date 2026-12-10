@@ -1,0 +1,196 @@
+---
+// Live ECharts demo for the Starlight docs.
+// Starlight pages do not load the Tailwind globals, so this demo uses plain
+// scoped CSS with Starlight variables instead of the React EChart island.
+// - echarts loads lazily when the script runs, then registers "clear-paper".
+// - prefers-reduced-motion turns chart animation off.
+// - The same data is always available as a real table in <details>.
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+
+const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const docsVisits = [4120, 4380, 5010, 5470, 6120, 6890];
+const blogVisits = [1630, 1720, 2210, 2480, 2950, 3410];
+---
+
+<figure class="cp-chart-demo not-content" data-cp-chart-demo>
+  <figcaption>
+    <span class="cp-chart-title">{title}</span>
+    <span class="cp-chart-description">{description}</span>
+  </figcaption>
+  <div class="cp-chart-frame">
+    <div class="cp-chart-canvas" role="img" aria-label={`${title}. ${description}`} data-chart></div>
+    <p class="cp-chart-status" data-status aria-live="polite">Loading chart…</p>
+  </div>
+  <details>
+    <summary>Show data table</summary>
+    <table>
+      <caption>Data for: {title}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Month</th>
+          <th scope="col">Docs visits</th>
+          <th scope="col">Blog visits</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          months.map((month, index) => (
+            <tr>
+              <th scope="row">{month}</th>
+              <td>{docsVisits[index]?.toLocaleString('en-US')}</td>
+              <td>{blogVisits[index]?.toLocaleString('en-US')}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </details>
+  <script
+    type="application/json"
+    data-chart-data
+    set:html={JSON.stringify({ months, docsVisits, blogVisits })}
+  />
+</figure>
+
+<script>
+  import { CLEAR_PAPER_THEME_NAME, clearPaperEChartsTheme } from '@/lib/echarts-theme';
+
+  interface DemoData {
+    months: string[];
+    docsVisits: number[];
+    blogVisits: number[];
+  }
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  async function mount(root: HTMLElement) {
+    const target = root.querySelector<HTMLElement>('[data-chart]');
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    const raw = root.querySelector<HTMLScriptElement>('[data-chart-data]')?.textContent;
+    if (!target || !status || !raw) return;
+    const data = JSON.parse(raw) as DemoData;
+
+    try {
+      const echarts = await import('echarts');
+      echarts.registerTheme(CLEAR_PAPER_THEME_NAME, clearPaperEChartsTheme);
+      const chart = echarts.init(target, CLEAR_PAPER_THEME_NAME, { renderer: 'svg' });
+      const render = () =>
+        chart.setOption({
+          animation: !reducedMotion.matches,
+          tooltip: { trigger: 'axis' },
+          legend: { top: 0 },
+          grid: { left: 56, right: 16, top: 40, bottom: 32 },
+          xAxis: { type: 'category', data: data.months },
+          yAxis: { type: 'value', name: 'Visits' },
+          series: [
+            { name: 'Docs visits', type: 'line', symbol: 'circle', symbolSize: 8, data: data.docsVisits },
+            { name: 'Blog visits', type: 'line', symbol: 'diamond', symbolSize: 9, data: data.blogVisits },
+          ],
+        });
+      render();
+      reducedMotion.addEventListener('change', render);
+      new ResizeObserver(() => chart.resize()).observe(target);
+      status.hidden = true;
+    } catch (error) {
+      status.textContent = `Error: the chart could not load. The data table below still has every value. (${String(error)})`;
+      status.classList.add('cp-chart-error');
+    }
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-cp-chart-demo]')) {
+    void mount(root);
+  }
+</script>
+
+<style>
+  .cp-chart-demo {
+    background: var(--sl-color-gray-7);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-block: 1.5rem;
+    padding: 1rem;
+  }
+
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .cp-chart-title {
+    color: var(--sl-color-white);
+    font-weight: 700;
+  }
+
+  .cp-chart-description {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+
+  .cp-chart-frame {
+    position: relative;
+  }
+
+  .cp-chart-canvas {
+    height: 18rem;
+    width: 100%;
+  }
+
+  .cp-chart-status {
+    color: var(--sl-color-gray-3);
+    inset: 0;
+    margin: 0;
+    padding: 1rem;
+    position: absolute;
+  }
+
+  .cp-chart-error {
+    color: var(--sl-color-red-high);
+    font-weight: 600;
+    position: static;
+  }
+
+  summary {
+    color: var(--sl-color-text-accent);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  summary:hover,
+  summary:focus-visible {
+    color: var(--sl-color-accent-high);
+    text-decoration: underline;
+  }
+
+  table {
+    border-collapse: collapse;
+    margin-top: 0.75rem;
+    width: 100%;
+  }
+
+  caption {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+    text-align: start;
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid var(--sl-color-hairline);
+    padding: 0.375rem 0.5rem;
+    text-align: start;
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+</style>

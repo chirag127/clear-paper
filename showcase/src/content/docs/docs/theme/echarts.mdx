@@ -1,0 +1,97 @@
+---
+title: ECharts 6 theme
+description: Register the clear-paper theme for Apache ECharts 6, respect reduced motion, and pair every chart with a data table.
+sidebar:
+  label: ECharts theme
+  order: 2
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import ChartDemo from '../../../../components/starlight/ChartDemo.astro';
+
+Clear Paper charts use [Apache ECharts 6](https://echarts.apache.org/).
+The build writes the theme to `web/echarts-theme.js` and `web/echarts-theme.json` and registers it as `clear-paper`.
+
+## What the theme sets
+
+- **Series order:** chart-1 to chart-6 (`#2F5FD0`, `#C2410C`, `#15803D`, `#7E22CE`, `#B45309`, `#0E7490`). Each passes 3:1 on every surface.
+- **Text:** labels, legends and titles use `#1A1713` in Atkinson Hyperlegible Next at 14px.
+- **Axes:** axis lines and ticks use `#8C8373` (3.49:1). Split lines use the decorative `#CFC6B4`.
+- **Tooltips:** card background `#FFFDF8` with a `#8C8373` border.
+- **Motion:** 180ms animation with an ease-out curve. Turn it off under reduced motion.
+
+## Live demo
+
+<ChartDemo
+  title="Monthly visits to the Clear Paper docs and blog"
+  description="Docs visits grew from 4,120 in July to 6,890 in December. Blog visits grew from 1,630 to 3,410."
+/>
+
+The two series also use different marker shapes (circle and diamond), so they differ by more than color.
+
+## Set it up
+
+<Steps>
+
+1. Install ECharts:
+
+   ```sh
+   npm install echarts
+   ```
+
+2. Register the theme once, before the first `init` call:
+
+   ```ts
+   import * as echarts from 'echarts';
+   import { registerClearPaperTheme } from './echarts-theme.js';
+
+   registerClearPaperTheme(echarts);
+   ```
+
+3. Create the chart with the theme name, and turn animation off under reduced motion:
+
+   ```ts
+   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+   const chart = echarts.init(element, 'clear-paper', { renderer: 'svg' });
+
+   chart.setOption({
+     animation: !reduced.matches,
+     xAxis: { type: 'category', data: ['Q1', 'Q2', 'Q3', 'Q4'] },
+     yAxis: { type: 'value' },
+     series: [{ name: 'Orders', type: 'bar', data: [320, 410, 385, 502] }],
+   });
+
+   new ResizeObserver(() => chart.resize()).observe(element);
+   ```
+
+4. Give the chart an accessible name and a data table. Set `role="img"` and an `aria-label` on the container, and render the same values in a real `<table>`.
+
+</Steps>
+
+## In React
+
+The showcase ships an `EChart` component in `src/components/cp/EChart.tsx`. It loads ECharts lazily, registers the theme, follows reduced motion live, shows a skeleton while loading and an error with a retry button, and puts the data table in a Collapsible.
+
+```tsx
+import { EChart } from '@/components/cp/EChart';
+
+<EChart
+  title="Orders per quarter"
+  description="Orders peaked at 502 in Q4."
+  option={{
+    xAxis: { type: 'category', data: ['Q1', 'Q2', 'Q3', 'Q4'] },
+    yAxis: { type: 'value' },
+    series: [{ name: 'Orders', type: 'bar', data: [320, 410, 385, 502] }],
+  }}
+  table={{
+    columns: ['Quarter', 'Orders'],
+    rows: [['Q1', 320], ['Q2', 410], ['Q3', 385], ['Q4', 502]],
+  }}
+/>;
+```
+
+Use it as an island with `client:visible`. See it in the [dashboard template](/templates/dashboard).
+
+<Aside type="tip" title="Label lines directly">
+With more than three series, put labels at the end of each line (`endLabel: { show: true }`). Readers then do not need to match colors against a legend.
+</Aside>

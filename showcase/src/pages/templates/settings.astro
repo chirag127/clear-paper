@@ -1,0 +1,162 @@
+---
+// Settings template: account settings for a fictional shop, Paper & Pine.
+// Sections: profile, notifications, security, API keys and danger zone.
+// The desktop sidebar (AppSidebar) and the small-screen section list link to
+// each section. Every form is a React island in
+// src/components/templates/settings/. Saves are simulated in the browser;
+// the demo switch at the top makes them fail, to show each error state.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ApiKeys from '@/components/templates/settings/ApiKeys';
+import DangerZone from '@/components/templates/settings/DangerZone';
+import DemoControls from '@/components/templates/settings/DemoControls';
+import NotificationSettings from '@/components/templates/settings/NotificationSettings';
+import ProfileForm from '@/components/templates/settings/ProfileForm';
+import SecuritySettings from '@/components/templates/settings/SecuritySettings';
+import { account, anchorOffset } from '@/components/templates/settings/settings-demo';
+import type { Crumb, NavNode } from '@/data/nav';
+
+const path = '/templates/settings';
+const title = 'Settings';
+const description =
+  'Account settings with a section sidebar: profile, notifications, security, API keys and a danger zone, with saving, success and error states.';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: title, href: path },
+];
+
+interface Section {
+  id: string;
+  label: string;
+  intro: string;
+  children: { id: string; label: string }[];
+}
+
+const sections: Section[] = [
+  {
+    id: 'profile',
+    label: 'Profile',
+    intro: 'How you appear to the rest of the team in order notes, mentions and reports.',
+    children: [
+      { id: 'profile-photo', label: 'Photo' },
+      { id: 'profile-details', label: 'Personal details' },
+    ],
+  },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    intro: 'Choose what we tell you about and how. Each switch saves as soon as you change it.',
+    children: [
+      { id: 'notifications-email', label: 'Email' },
+      { id: 'notifications-push', label: 'Push notifications' },
+      { id: 'notifications-digest', label: 'Email digest' },
+    ],
+  },
+  {
+    id: 'security',
+    label: 'Security',
+    intro: 'Keep your account safe: a strong password, two-step sign-in and a check of signed-in devices.',
+    children: [
+      { id: 'security-password', label: 'Password' },
+      { id: 'security-two-step', label: 'Two-step sign-in' },
+      { id: 'security-sessions', label: 'Signed-in devices' },
+    ],
+  },
+  {
+    id: 'api-keys',
+    label: 'API keys',
+    intro: 'Keys let other apps, such as a shop platform or a label printer, read or change your shop data.',
+    children: [
+      { id: 'api-keys-create', label: 'Create a key' },
+      { id: 'api-keys-list', label: 'Your keys' },
+    ],
+  },
+  {
+    id: 'danger-zone',
+    label: 'Danger zone',
+    intro: 'Actions that are hard to undo. Each one asks you to confirm first.',
+    children: [
+      { id: 'danger-export', label: 'Download your data' },
+      { id: 'danger-delete', label: 'Delete account' },
+    ],
+  },
+];
+
+const sidebar: NavNode[] = sections.map((section) => ({
+  label: section.label,
+  href: `${path}#${section.id}`,
+  children: section.children.map((child) => ({ label: child.label, href: `${path}#${child.id}` })),
+}));
+
+const sectionClass = `flex flex-col gap-6 border-t border-border pt-8 ${anchorOffset}`;
+---
+
+<BaseLayout title={title} description={description} sidebar={sidebar} breadcrumbs={breadcrumbs}>
+  <div class="flex max-w-4xl flex-col gap-10">
+    <header class="flex flex-col gap-3">
+      <h1 class="text-3xl font-semibold">Settings</h1>
+      <p class="max-w-prose">
+        Signed in as <strong>{account.name}</strong> ({account.email}).
+        {`Workspace: ${account.workspaceName}.`} Changes apply to your account only, not to the rest of the team.
+      </p>
+      <nav aria-label="Settings sections" class="lg:hidden">
+        <h2 class="text-base font-semibold">On this page</h2>
+        <ul class="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+          {
+            sections.map((section) => (
+              <li>
+                <a href={`#${section.id}`}>{section.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <DemoControls client:load />
+    </header>
+
+    <section id="profile" aria-labelledby="profile-heading" class={sectionClass}>
+      <div>
+        <h2 id="profile-heading" class="text-2xl font-semibold">Profile</h2>
+        <p class="mt-1 max-w-prose text-muted-foreground">{sections[0]?.intro}</p>
+      </div>
+      <ProfileForm client:load />
+    </section>
+
+    <section id="notifications" aria-labelledby="notifications-heading" class={sectionClass}>
+      <div>
+        <h2 id="notifications-heading" class="text-2xl font-semibold">Notifications</h2>
+        <p class="mt-1 max-w-prose text-muted-foreground">{sections[1]?.intro}</p>
+      </div>
+      <NotificationSettings client:visible />
+    </section>
+
+    <section id="security" aria-labelledby="security-heading" class={sectionClass}>
+      <div>
+        <h2 id="security-heading" class="text-2xl font-semibold">Security</h2>
+        <p class="mt-1 max-w-prose text-muted-foreground">{sections[2]?.intro}</p>
+      </div>
+      <SecuritySettings client:visible />
+    </section>
+
+    <section id="api-keys" aria-labelledby="api-keys-heading" class={sectionClass}>
+      <div>
+        <h2 id="api-keys-heading" class="text-2xl font-semibold">API keys</h2>
+        <p class="mt-1 max-w-prose text-muted-foreground">{sections[3]?.intro}</p>
+        <p class="mt-1 max-w-prose">
+          We show each key once, when you create it. Store it in a password manager, and revoke any
+          key you no longer use.
+        </p>
+      </div>
+      <ApiKeys client:visible />
+    </section>
+
+    <section id="danger-zone" aria-labelledby="danger-zone-heading" class={sectionClass}>
+      <div>
+        <h2 id="danger-zone-heading" class="text-2xl font-semibold">Danger zone</h2>
+        <p class="mt-1 max-w-prose text-muted-foreground">{sections[4]?.intro}</p>
+      </div>
+      <DangerZone client:visible />
+    </section>
+  </div>
+</BaseLayout>

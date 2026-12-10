@@ -1,0 +1,28 @@
+---
+// Replaces Starlight's dark/light picker (Clear Paper is light only) with
+// links back to the showcase and to the blog.
+---
+
+<nav class="cp-sl-links" aria-label="Site">
+  <a href="/">Showcase</a>
+  <a href="/blog/">Blog</a>
+</nav>
+
+<style>
+  .cp-sl-links {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+  }
+
+  .cp-sl-links a {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cp-sl-links a:hover,
+  .cp-sl-links a:focus-visible {
+    text-decoration: underline;
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+// Loan EMI calculator template. The calculator is one React island
+// (inputs, results, chart, schedule, share and save). It renders on the
+// server with a loading state, then hydrates on load because it is the
+// main content of the page.
+import LoanCalculator from '@/components/templates/calculator/LoanCalculator';
+import type { Crumb } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const title = 'Loan EMI calculator';
+const description =
+  'Work out the monthly EMI, total interest and full repayment schedule for a home, car, education or personal loan.';
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: 'Calculator', href: '/templates/calculator' },
+];
+---
+
+<BaseLayout title={title} description={description} breadcrumbs={breadcrumbs}>
+  <header class="mb-8 flex max-w-prose flex-col gap-3">
+    <h1 class="font-heading text-3xl font-semibold">{title}</h1>
+    <p class="text-muted-foreground">
+      Enter the loan amount, the yearly interest rate and the tenure. The EMI, total interest and the
+      month-by-month schedule update as you type. Share a link to the same figures, or save scenarios in
+      this browser to compare offers.
+    </p>
+  </header>
+
+  <LoanCalculator client:load />
+
+  <section aria-labelledby="how-emi-works" class="mt-12 flex max-w-prose flex-col gap-3">
+    <h2 id="how-emi-works" class="font-heading text-xl font-semibold">How the EMI is calculated</h2>
+    <p>
+      EMI is short for equated monthly instalment. Every month you pay the same amount. It is worked out
+      with this formula:
+    </p>
+    <p>
+      <code class="rounded-md bg-muted px-2 py-1">EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1)</code>
+    </p>
+    <ul class="list-disc ps-5">
+      <li><strong>P</strong> is the loan amount.</li>
+      <li><strong>r</strong> is the monthly rate: the yearly rate divided by 12, then by 100.</li>
+      <li><strong>n</strong> is the number of monthly payments.</li>
+    </ul>
+    <p>
+      Each month, interest is charged on the balance that is still unpaid. The rest of the EMI repays
+      principal. That is why early payments are mostly interest and later payments are mostly
+      principal.
+    </p>
+    <p>
+      For more page patterns, see the <a href="/templates">template index</a> or the
+      <a href="/templates/tools">tools template</a>.
+    </p>
+  </section>
+</BaseLayout>

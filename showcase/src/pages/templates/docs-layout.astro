@@ -1,0 +1,574 @@
+---
+// Docs layout template: a documentation page built with BaseLayout, not Starlight.
+// - AppSidebar (from BaseLayout) shows a docs tree 4 levels deep.
+// - Breadcrumbs, an on-page outline, prose, code samples, a table, status notes
+//   and previous and next links.
+// - The outline is a sticky column from 80rem and a <details> disclosure below it.
+//   A small script marks the section in view with aria-current="location".
+// - Code blocks are highlighted at build time. Each has a text "Copy" button.
+// No React state is needed, so React parts render as static HTML (no client directive).
+import { Code } from 'astro:components';
+import { ArrowLeft, ArrowRight, CalendarDays, Clock, Copy, ExternalLink, ListTree } from 'lucide-react';
+import StatusAlert from '@/components/cp/StatusAlert';
+import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import { Kbd } from '@/components/ui/kbd';
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { type Crumb, flattenTree, knowledgeTree, type NavNode } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { cn } from '@/lib/utils';
+
+const PAGE = '/templates/docs-layout';
+const REPO = 'https://github.com/chirag127/clear-paper';
+const EDIT_URL = `${REPO}/blob/main/showcase/src/pages/templates/docs-layout.astro`;
+
+// Docs tree: a "Get started" section, then the knowledge base (4 levels deep).
+// Every href is a real route in this site.
+const sidebar: NavNode[] = [
+  {
+    label: 'Get started',
+    href: PAGE,
+    icon: 'BookOpen',
+    children: [
+      { label: 'Install with npm', href: '/docs/getting-started/install/' },
+      { label: 'Theme colors', href: '/docs/theme/colors/' },
+      { label: 'Docs overview', href: '/docs/' },
+    ],
+  },
+  ...knowledgeTree,
+];
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: 'System pages', href: '/templates#system' },
+  { label: 'Docs layout', href: PAGE },
+];
+
+// Previous and next follow the sidebar order.
+const flat = flattenTree(sidebar).map(({ node }) => node);
+const index = flat.findIndex((node) => node.href === PAGE);
+const prev: NavNode = flat[index - 1] ?? { label: 'All templates', href: '/templates' };
+const next: NavNode | undefined = flat[index + 1];
+
+interface Section {
+  id: string;
+  title: string;
+  children?: Section[];
+}
+
+const outline: Section[] = [
+  { id: 'before-you-start', title: 'Before you start' },
+  {
+    id: 'install-the-theme',
+    title: 'Install the theme',
+    children: [
+      { id: 'install-the-fonts', title: '1. Install the fonts' },
+      { id: 'import-the-theme', title: '2. Import the theme' },
+      { id: 'add-the-text-size-script', title: '3. Add the text-size script' },
+      { id: 'turn-off-dark-mode', title: '4. Turn off dark mode' },
+    ],
+  },
+  { id: 'check-the-contrast', title: 'Check the contrast' },
+  { id: 'troubleshooting', title: 'Troubleshooting' },
+  { id: 'next-steps', title: 'Next steps' },
+];
+
+const snippets = {
+  fonts: {
+    id: 'code-fonts',
+    caption: 'Terminal',
+    lang: 'bash',
+    code: 'npm install @fontsource-variable/atkinson-hyperlegible-next @fontsource-variable/atkinson-hyperlegible-mono',
+  },
+  theme: {
+    id: 'code-theme',
+    caption: 'src/styles/globals.css',
+    lang: 'css',
+    code: `@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/atkinson-hyperlegible-mono";
+@import "./clear-paper/shadcn-theme.css";`,
+  },
+  init: {
+    id: 'code-init',
+    caption: 'Page head (HTML)',
+    lang: 'html',
+    code: `<head>
+  <meta name="color-scheme" content="light" />
+  <!-- Blocking on purpose: applies the saved text size before first paint. -->
+  <script src="/cp-init.js"></script>
+</head>`,
+  },
+  api: {
+    id: 'code-api',
+    caption: 'Browser console',
+    lang: 'js',
+    code: `window.cpTextSize.get();      // "100"
+window.cpTextSize.set('125'); // saves "125" in localStorage key "cp-text-size"`,
+  },
+  dark: {
+    id: 'code-dark',
+    caption: 'src/styles/globals.css',
+    lang: 'css',
+    code: `/* shadcn components ship dark: classes. This variant points at a
+   class that is never set, so they never apply. */
+@custom-variant dark (&:is(.cp-dark-variant-disabled *));`,
+  },
+} as const;
+
+const contrastRows = [
+  { pair: 'Body text on page', fg: '--foreground', bg: '--background', ratio: '16.69:1', need: '4.5:1' },
+  { pair: 'Muted text on page', fg: '--muted-foreground', bg: '--background', ratio: '8.56:1', need: '4.5:1' },
+  { pair: 'Link on page', fg: '--link', bg: '--background', ratio: '5.35:1', need: '4.5:1' },
+  { pair: 'Link on hover', fg: '--link-hover', bg: '--background', ratio: '7.93:1', need: '4.5:1' },
+  { pair: 'Link against body text', fg: '--link', bg: '--foreground', ratio: '3.12:1', need: '3:1' },
+  { pair: 'Control border on page', fg: '--input', bg: '--background', ratio: '3.50:1', need: '3:1' },
+  { pair: 'Focus ring on page', fg: '--ring', bg: '--background', ratio: '7.93:1', need: '3:1' },
+];
+
+// Splits "--muted-foreground" into ["--muted-", "foreground"]. The page puts a
+// <wbr> between parts, so long names wrap after an inner hyphen only.
+const tokenParts = (name: string): string[] => name.replace(/(?<=\w)-/g, '-\u0000').split('\u0000');
+
+const headingClass = 'scroll-mt-6 lg:scroll-mt-24';
+const h2Class = cn(headingClass, 'mt-12 text-2xl font-semibold');
+const h3Class = cn(headingClass, 'mt-8 text-xl font-semibold');
+const tocLinkClass =
+  'block rounded-sm py-1 ps-3 text-sm aria-[current=location]:font-semibold aria-[current=location]:text-foreground aria-[current=location]:shadow-[inset_3px_0_0_var(--primary)]';
+const inlineCode = 'rounded-sm bg-muted px-1 py-0.5 text-[0.9em] text-foreground';
+---
+
+<BaseLayout
+  title="Docs layout"
+  description="A documentation layout with a nested sidebar, breadcrumbs, an on-page outline and next and previous links."
+  sidebar={sidebar}
+  breadcrumbs={breadcrumbs}
+>
+  <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-10">
+    <article class="min-w-0 max-w-prose leading-relaxed" aria-labelledby="doc-title">
+      <header>
+        <p class="text-sm font-medium text-muted-foreground">Template: docs layout</p>
+        <h1 id="doc-title" class="mt-1 text-3xl font-semibold leading-tight">
+          Install Clear Paper in a shadcn/ui project
+        </h1>
+        <p class="mt-4 text-lg">
+          Clear Paper is one CSS file with shadcn variable names. This guide adds it to a project that
+          already uses Tailwind CSS 4. It takes about ten minutes.
+        </p>
+        <ul class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <li class="inline-flex items-center gap-1.5">
+            <CalendarDays aria-hidden="true" className="size-4" />
+            Updated <time datetime="2026-12-09">9 December 2026</time>
+          </li>
+          <li class="inline-flex items-center gap-1.5">
+            <Clock aria-hidden="true" className="size-4" />
+            6 minute read
+          </li>
+          <li><Badge variant="secondary">Light only</Badge></li>
+          <li><Badge variant="secondary">Tailwind CSS 4</Badge></li>
+        </ul>
+      </header>
+
+      <details class="mt-8 rounded-lg border border-border bg-card xl:hidden">
+        <summary
+          class="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-4 py-2 font-semibold hover:bg-accent"
+        >
+          <ListTree aria-hidden="true" className="size-4" />
+          On this page
+        </summary>
+        <nav aria-label="On this page" class="border-t border-border px-2 py-3">
+          <ol class="space-y-0.5">
+            {
+              outline.map((section) => (
+                <li>
+                  <a href={`#${section.id}`} data-toc-link={section.id} class={tocLinkClass}>
+                    {section.title}
+                  </a>
+                  {section.children && (
+                    <ol class="ms-3 space-y-0.5">
+                      {section.children.map((child) => (
+                        <li>
+                          <a href={`#${child.id}`} data-toc-link={child.id} class={tocLinkClass}>
+                            {child.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </details>
+
+      <section aria-labelledby="before-you-start">
+        <h2 id="before-you-start" data-toc-target class={h2Class}>Before you start</h2>
+        <p class="mt-4">You need three things in place:</p>
+        <ul class="mt-3 list-disc space-y-2 ps-6">
+          <li>A project with Tailwind CSS 4, set up through <code class={inlineCode}>@tailwindcss/vite</code>.</li>
+          <li>shadcn/ui components added with the shadcn CLI 4, in <code class={inlineCode}>src/components/ui</code>.</li>
+          <li>A copy of <code class={inlineCode}>shadcn-theme.css</code> from the Clear Paper repository.</li>
+        </ul>
+        <p class="mt-4">
+          Clear Paper uses the default shadcn sizes, so your layouts keep their density. Only colors, fonts,
+          links and focus styles change.
+        </p>
+      </section>
+
+      <section aria-labelledby="install-the-theme">
+        <h2 id="install-the-theme" data-toc-target class={h2Class}>Install the theme</h2>
+        <p class="mt-4">Follow the four steps in order. Each step is safe to repeat.</p>
+
+        <h3 id="install-the-fonts" data-toc-target class={h3Class}>1. Install the fonts</h3>
+        <p class="mt-3">
+          Atkinson Hyperlegible Next is for text and Atkinson Hyperlegible Mono is for code. Both are free
+          under the SIL Open Font License. The packages self-host the font files.
+        </p>
+        <figure class="mt-4 overflow-hidden rounded-lg border border-border bg-card" id={snippets.fonts.id}>
+          <figcaption class="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5 text-sm">
+            <span class="font-mono text-muted-foreground">{snippets.fonts.caption}</span>
+            <button
+              type="button"
+              data-copy-target={snippets.fonts.id}
+              class={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              <Copy aria-hidden="true" />
+              <span data-copy-label>Copy</span>
+              <span class="sr-only"> code from {snippets.fonts.caption}</span>
+            </button>
+          </figcaption>
+          <div class="text-sm [&_pre]:p-4 [&_pre]:leading-relaxed">
+            <Code code={snippets.fonts.code} lang={snippets.fonts.lang} theme="github-light-high-contrast" wrap />
+          </div>
+          <p role="status" class="sr-only" data-copy-status={snippets.fonts.id}></p>
+        </figure>
+
+        <h3 id="import-the-theme" data-toc-target class={h3Class}>2. Import the theme</h3>
+        <p class="mt-3">
+          Import the fonts and the theme after <code class={inlineCode}>tailwindcss</code> in your global
+          stylesheet. The theme sets every shadcn variable, such as <code class={inlineCode}>--primary</code>
+          and <code class={inlineCode}>--ring</code>, and maps them to Tailwind colors.
+        </p>
+        <figure class="mt-4 overflow-hidden rounded-lg border border-border bg-card" id={snippets.theme.id}>
+          <figcaption class="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5 text-sm">
+            <span class="font-mono text-muted-foreground">{snippets.theme.caption}</span>
+            <button
+              type="button"
+              data-copy-target={snippets.theme.id}
+              class={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              <Copy aria-hidden="true" />
+              <span data-copy-label>Copy</span>
+              <span class="sr-only"> code from {snippets.theme.caption}</span>
+            </button>
+          </figcaption>
+          <div class="text-sm [&_pre]:p-4 [&_pre]:leading-relaxed">
+            <Code code={snippets.theme.code} lang={snippets.theme.lang} theme="github-light-high-contrast" wrap />
+          </div>
+          <p role="status" class="sr-only" data-copy-status={snippets.theme.id}></p>
+        </figure>
+
+        <h3 id="add-the-text-size-script" data-toc-target class={h3Class}>3. Add the text-size script</h3>
+        <p class="mt-3">
+          Readers can set the text size to 100, 112.5, 125, 137.5 or 150 percent. The choice is saved in the
+          browser. Load <code class={inlineCode}>cp-init.js</code> as a plain, blocking script in the page
+          head, so the saved size applies before the first paint and the page does not flash.
+        </p>
+        <figure class="mt-4 overflow-hidden rounded-lg border border-border bg-card" id={snippets.init.id}>
+          <figcaption class="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5 text-sm">
+            <span class="font-mono text-muted-foreground">{snippets.init.caption}</span>
+            <button
+              type="button"
+              data-copy-target={snippets.init.id}
+              class={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              <Copy aria-hidden="true" />
+              <span data-copy-label>Copy</span>
+              <span class="sr-only"> code from {snippets.init.caption}</span>
+            </button>
+          </figcaption>
+          <div class="text-sm [&_pre]:p-4 [&_pre]:leading-relaxed">
+            <Code code={snippets.init.code} lang={snippets.init.lang} theme="github-light-high-contrast" wrap />
+          </div>
+          <p role="status" class="sr-only" data-copy-status={snippets.init.id}></p>
+        </figure>
+        <p class="mt-4">The script also gives your own controls a small API:</p>
+        <figure class="mt-4 overflow-hidden rounded-lg border border-border bg-card" id={snippets.api.id}>
+          <figcaption class="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5 text-sm">
+            <span class="font-mono text-muted-foreground">{snippets.api.caption}</span>
+            <button
+              type="button"
+              data-copy-target={snippets.api.id}
+              class={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              <Copy aria-hidden="true" />
+              <span data-copy-label>Copy</span>
+              <span class="sr-only"> code from {snippets.api.caption}</span>
+            </button>
+          </figcaption>
+          <div class="text-sm [&_pre]:p-4 [&_pre]:leading-relaxed">
+            <Code code={snippets.api.code} lang={snippets.api.lang} theme="github-light-high-contrast" wrap />
+          </div>
+          <p role="status" class="sr-only" data-copy-status={snippets.api.id}></p>
+        </figure>
+
+        <h3 id="turn-off-dark-mode" data-toc-target class={h3Class}>4. Turn off dark mode</h3>
+        <p class="mt-3">
+          Clear Paper has one light theme. Delete the <code class={inlineCode}>.dark</code> block that the
+          shadcn CLI wrote, then add this line so the <code class={inlineCode}>dark:</code> classes inside
+          the components never apply, even when the system prefers dark.
+        </p>
+        <figure class="mt-4 overflow-hidden rounded-lg border border-border bg-card" id={snippets.dark.id}>
+          <figcaption class="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5 text-sm">
+            <span class="font-mono text-muted-foreground">{snippets.dark.caption}</span>
+            <button
+              type="button"
+              data-copy-target={snippets.dark.id}
+              class={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              <Copy aria-hidden="true" />
+              <span data-copy-label>Copy</span>
+              <span class="sr-only"> code from {snippets.dark.caption}</span>
+            </button>
+          </figcaption>
+          <div class="text-sm [&_pre]:p-4 [&_pre]:leading-relaxed">
+            <Code code={snippets.dark.code} lang={snippets.dark.lang} theme="github-light-high-contrast" wrap />
+          </div>
+          <p role="status" class="sr-only" data-copy-status={snippets.dark.id}></p>
+        </figure>
+      </section>
+
+      <section aria-labelledby="check-the-contrast">
+        <h2 id="check-the-contrast" data-toc-target class={h2Class}>Check the contrast</h2>
+        <p class="mt-4">
+          Text needs at least 4.5:1 against its background. Control borders, icons and the focus ring need
+          at least 3:1. These are the measured ratios for the main pairs.
+        </p>
+        <div class="mt-4 rounded-lg border border-border bg-card">
+          <Table>
+            <TableCaption className="px-3 pb-3 text-start text-muted-foreground">
+              WCAG contrast ratios for Clear Paper 0.3.0, measured 9 December 2026.
+            </TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col" className="whitespace-normal text-foreground">Pair</TableHead>
+                <TableHead scope="col" className="whitespace-normal text-foreground">Colors</TableHead>
+                <TableHead scope="col" className="text-end whitespace-normal text-foreground">Ratio and minimum</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {
+                contrastRows.map((row) => (
+                  <TableRow>
+                    <TableHead scope="row" className="font-medium whitespace-normal text-foreground">
+                      {row.pair}
+                    </TableHead>
+                    <TableCell className="whitespace-normal">
+                      <code class="block font-mono text-xs">
+                        {tokenParts(row.fg).map((part, i) => (
+                          <Fragment>{i > 0 && <wbr />}<span class="whitespace-nowrap">{part}</span></Fragment>
+                        ))}
+                      </code>
+                      <span class="block text-xs text-muted-foreground">on</span>
+                      <code class="block font-mono text-xs">
+                        {tokenParts(row.bg).map((part, i) => (
+                          <Fragment>{i > 0 && <wbr />}<span class="whitespace-nowrap">{part}</span></Fragment>
+                        ))}
+                      </code>
+                    </TableCell>
+                    <TableCell className="text-end">
+                      <span class="block font-mono tabular-nums">{row.ratio}</span>
+                      <span class="block text-xs whitespace-nowrap text-muted-foreground">needs {row.need}</span>
+                    </TableCell>
+                  </TableRow>
+                ))
+              }
+            </TableBody>
+          </Table>
+        </div>
+        <StatusAlert status="warning" title="Links on accent backgrounds" className="mt-6">
+          <code>--link</code> on <code>--accent</code> is only 4.40:1. On accent backgrounds, color links with
+          <code>text-link-hover</code> instead, which keeps them above 4.5:1.
+        </StatusAlert>
+      </section>
+
+      <section aria-labelledby="troubleshooting">
+        <h2 id="troubleshooting" data-toc-target class={h2Class}>Troubleshooting</h2>
+        <dl class="mt-4 space-y-6">
+          <div>
+            <dt class="font-semibold">The page still turns dark at night.</dt>
+            <dd class="mt-1">
+              A <code class={inlineCode}>.dark</code> block or a theme provider is still in the project.
+              Remove it and check that <code class={inlineCode}>&lt;html&gt;</code> has no
+              <code class={inlineCode}>dark</code> class.
+            </dd>
+          </div>
+          <div>
+            <dt class="font-semibold">The text size jumps after the page loads.</dt>
+            <dd class="mt-1">
+              The init script loads too late. Remove <code class={inlineCode}>async</code>,
+              <code class={inlineCode}>defer</code> and <code class={inlineCode}>type="module"</code> from its
+              script tag and keep it in the head.
+            </dd>
+          </div>
+          <div>
+            <dt class="font-semibold">There is no focus ring on a button.</dt>
+            <dd class="mt-1">
+              The theme sets the ring outside any layer, so it wins over <code class={inlineCode}>outline-none</code>.
+              If it is still missing, another stylesheet loads after the theme. Import the theme last.
+            </dd>
+          </div>
+        </dl>
+        <StatusAlert status="info" title="Find any page fast" className="mt-6">
+          Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> (or <Kbd>Cmd</Kbd> + <Kbd>K</Kbd> on a Mac) to open the command
+          palette and search every page and topic.
+        </StatusAlert>
+      </section>
+
+      <section aria-labelledby="next-steps">
+        <h2 id="next-steps" data-toc-target class={h2Class}>Next steps</h2>
+        <ul class="mt-4 list-disc space-y-2 ps-6">
+          <li><a href="/docs/theme/colors/">Read the full color table</a> with each variable and its use.</li>
+          <li><a href="/knowledge/accessibility/perception/contrast">Learn how contrast is measured</a> in the knowledge base.</li>
+          <li><a href="/gallery">Browse the component gallery</a> to see every shadcn component in the theme.</li>
+        </ul>
+      </section>
+
+      <footer class="mt-12 border-t border-border pt-6">
+        <p class="text-sm text-muted-foreground">
+          <a href={EDIT_URL} rel="noopener noreferrer" class="inline-flex items-center gap-1">
+            Edit this page on GitHub
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+            <span class="sr-only">(external site)</span>
+          </a>
+        </p>
+        <nav aria-label="Previous and next pages" class="mt-6 grid gap-4 sm:grid-cols-2">
+          <a
+            href={prev.href}
+            rel="prev"
+            class="flex flex-col gap-1 rounded-lg border border-input bg-card p-4 hover:bg-accent hover:text-link-hover"
+          >
+            <span class="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+              <ArrowLeft aria-hidden="true" className="size-4" />
+              Previous
+            </span>
+            <span class="font-semibold">{prev.label}</span>
+          </a>
+          {
+            next ? (
+              <a
+                href={next.href}
+                rel="next"
+                class="flex flex-col items-end gap-1 rounded-lg border border-input bg-card p-4 text-end hover:bg-accent hover:text-link-hover sm:col-start-2"
+              >
+                <span class="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                  Next
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </span>
+                <span class="font-semibold">{next.label}</span>
+              </a>
+            ) : null
+          }
+        </nav>
+      </footer>
+    </article>
+
+    <div class="hidden xl:block">
+      <nav
+        aria-labelledby="toc-heading"
+        class="sticky top-[calc(var(--cp-header-height,4rem)+1.5rem)] max-h-[calc(100svh-var(--cp-header-height,4rem)-3rem)] overflow-y-auto"
+      >
+        <h2 id="toc-heading" class="flex items-center gap-2 text-sm font-semibold">
+          <ListTree aria-hidden="true" className="size-4" />
+          On this page
+        </h2>
+        <ol class="mt-3 space-y-0.5 border-s border-border">
+          {
+            outline.map((section) => (
+              <li>
+                <a href={`#${section.id}`} data-toc-link={section.id} class={tocLinkClass}>
+                  {section.title}
+                </a>
+                {section.children && (
+                  <ol class="ms-3 space-y-0.5">
+                    {section.children.map((child) => (
+                      <li>
+                        <a href={`#${child.id}`} data-toc-link={child.id} class={tocLinkClass}>
+                          {child.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+        <p class="mt-6 text-sm">
+          <a href="#doc-title">Back to top</a>
+        </p>
+      </nav>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // Copy buttons: copy the code text and announce the result.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-target]')) {
+    let timer: number | undefined;
+    button.addEventListener('click', async () => {
+      const id = button.dataset.copyTarget ?? '';
+      const code = document.getElementById(id)?.querySelector('pre')?.textContent ?? '';
+      const label = button.querySelector<HTMLElement>('[data-copy-label]');
+      const status = document.querySelector<HTMLElement>(`[data-copy-status="${CSS.escape(id)}"]`);
+      try {
+        await navigator.clipboard.writeText(code);
+        if (label) label.textContent = 'Copied';
+        if (status) status.textContent = 'Code copied to the clipboard.';
+      } catch {
+        if (label) label.textContent = 'Copy failed';
+        if (status) status.textContent = 'Copy failed. Select the code and press Ctrl+C.';
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (label) label.textContent = 'Copy';
+        if (status) status.textContent = '';
+      }, 2500);
+    });
+  }
+
+  // Outline: mark the section in view with aria-current="location".
+  const headings = Array.from(document.querySelectorAll<HTMLElement>('[data-toc-target]'));
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const offset = 120;
+    let current = headings[0]?.id;
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top - offset <= 0) current = heading.id;
+    }
+    for (const link of links) {
+      if (link.dataset.tocLink === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  const schedule = () => {
+    if (!frame) frame = window.requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  update();
+</script>

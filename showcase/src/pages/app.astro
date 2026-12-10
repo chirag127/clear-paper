@@ -1,0 +1,32 @@
+---
+// App demo: a dense React finance app on the Clear Paper theme.
+// The whole app is one React island. It hydrates on load because every part
+// of it is interactive (filters, grid, charts, drawer, actions menu).
+import FinanceApp from '@/components/app/FinanceApp';
+import type { Crumb } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'App demo', href: '/app' },
+];
+---
+
+<BaseLayout
+  title="App demo"
+  description="A dense React finance app: 1,000 transactions in a data grid with grouping and CSV export, date and account filters, three charts, a details drawer, an actions menu and toasts."
+  breadcrumbs={breadcrumbs}
+  wide
+>
+  <div class="flex max-w-prose flex-col gap-2">
+    <h1 class="text-3xl font-semibold">Household finances</h1>
+    <p class="text-muted-foreground">
+      A working demo with 1,000 generated transactions from 1 January to 30 November 2026. Filter by date and
+      account, group and export the table, open a transaction for details, or press
+      <kbd class="rounded-sm bg-muted px-1 font-mono text-sm text-foreground">Alt</kbd>
+      <kbd class="rounded-sm bg-muted px-1 font-mono text-sm text-foreground">K</kbd>
+      for the actions menu. Nothing leaves your browser.
+    </p>
+  </div>
+  <FinanceApp client:load />
+</BaseLayout>

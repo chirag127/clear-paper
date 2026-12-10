@@ -1,0 +1,75 @@
+---
+title: Getting started with Clear Paper
+description: Overview of the Clear Paper 0.3 light theme for shadcn/ui, Astro Starlight, Basecoat, and Apache ECharts 6.
+---
+
+import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Clear Paper is a warm, light-only theme built for comfortable reading and low-vision accessibility.
+Every CSS file, chart theme, editor palette, and terminal scheme is generated from one file: `tokens/tokens.json`.
+
+<Aside type="note" title="Light mode only">
+Clear Paper sets `color-scheme: light` and ships no dark variant or theme toggle.
+Every surface uses warm paper (`#FAF7F0`), crisp card white (`#FFFDF8`), and dark ink (`#1A1713`).
+</Aside>
+
+## Pick your stack
+
+Use the generated theme file that matches your stack. All targets share the same palette, fonts, focus ring, and text-size steps.
+
+| Target | Generated file | What it styles |
+| --- | --- | --- |
+| shadcn/ui (React + Tailwind CSS 4) | `web/shadcn-theme.css` | `:root` shadcn variables, `@theme inline`, links, focus ring, reduced motion |
+| Astro Starlight and `starlight-blog` | `web/starlight-theme.css` | All `--sl-color-*` variables, callouts, typography, links, and text-size steps |
+| Basecoat (plain HTML / server templates) | `web/basecoat-theme.css` | `:root` and `.dark` light-locked overrides loaded after `basecoat.css` |
+| Apache ECharts 6 | `web/echarts-theme.js` / `.json` | Six-color series, 14px Atkinson labels, 3.5:1 axes, card tooltips |
+| Plain HTML (no framework) | `web/clear-paper.css` | Standalone stylesheet with compact components |
+| Stylelint rules | `stylelint/clear-paper.json` | Blocks color literals, px font sizes, and un-tokenized motion |
+
+## Installation guides
+
+<CardGrid>
+  <LinkCard
+    title="Install for shadcn/ui"
+    description="Set up Tailwind CSS 4, Atkinson Hyperlegible fonts, shadcn-theme.css, and pre-paint text sizing."
+    href="/docs/getting-started/install/"
+  />
+  <LinkCard
+    title="Install for Astro Starlight"
+    description="Wire starlight-theme.css, light-only ThemeProvider overrides, code blocks, and starlight-blog."
+    href="/docs/getting-started/starlight/"
+  />
+  <LinkCard
+    title="Install for Basecoat"
+    description="Use Clear Paper on plain HTML or server-rendered pages with Basecoat via npm or CDN."
+    href="/docs/getting-started/basecoat/"
+  />
+  <LinkCard
+    title="ECharts 6 theme"
+    description="Register the clear-paper theme, respect reduced motion, and pair charts with table fallbacks."
+    href="/docs/theme/echarts/"
+  />
+</CardGrid>
+
+## Theme reference
+
+<CardGrid>
+  <LinkCard
+    title="Colors and tokens"
+    description="Every shadcn CSS variable, hex value, contrast ratio, and usage rule."
+    href="/docs/theme/colors/"
+  />
+  <LinkCard
+    title="Accessibility"
+    description="Contrast floors, focus rings, 100-150% text sizing, and the low-vision safety net."
+    href="/docs/theme/accessibility/"
+  />
+</CardGrid>
+
+## Live examples in the showcase
+
+- [Component gallery](/gallery) shows every shadcn/ui component and Clear Paper composite in one place.
+- [Page templates](/templates) demonstrates landing, dashboard, pricing, settings, auth, blog, and article layouts.
+- [Knowledge base](/knowledge) demonstrates a four-level collapsible sidebar and breadcrumb trail.
+- [Dense React app demo](/app) tests compact density with a virtualized data grid and live filters.
+- [Clear Paper blog](/blog/) covers palette decisions, text sizing, and chart accessibility.

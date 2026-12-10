@@ -1,0 +1,507 @@
+---
+// Error page template: 404 (not found), 500 (server error) and offline.
+// Each variant is a section with what happened, next steps and a search.
+// The search, connection check, retry and copy buttons are small bundled
+// scripts, so every section also works before any React island hydrates.
+import {
+  ArrowRightIcon,
+  BookOpenIcon,
+  CircleHelpIcon,
+  CopyIcon,
+  HouseIcon,
+  LayoutTemplateIcon,
+  LifeBuoyIcon,
+  RefreshCwIcon,
+  SearchIcon,
+  SearchXIcon,
+  ServerCrashIcon,
+  WifiIcon,
+  WifiOffIcon,
+} from 'lucide-react';
+import StatusAlert from '@/components/cp/StatusAlert';
+import { Badge } from '@/components/ui/badge';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Kbd } from '@/components/ui/kbd';
+import type { Crumb } from '@/data/nav';
+import { allRoutes } from '@/data/routes';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { cn } from '@/lib/utils';
+
+const title = 'Error page';
+const description =
+  'Not found, server error and offline pages that say what happened, give next steps and offer a search.';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: title, href: '/templates/error' },
+];
+
+// Every real page in the showcase, searched by the forms below.
+const searchIndex = allRoutes.map(({ path, title: label }) => ({ path, label }));
+
+const incidentRef = 'CP-500-7F3A-2026';
+const missingPath = '/templates/pricng';
+
+const variants = [
+  { id: 'not-found', code: '404', label: 'Not found' },
+  { id: 'server-error', code: '500', label: 'Server error' },
+  { id: 'offline', code: 'Offline', label: 'No connection' },
+];
+
+const sectionClass = 'scroll-mt-24 rounded-xl border border-border bg-card p-6 text-card-foreground';
+const linkListClass = 'mt-3 grid gap-2 sm:grid-cols-2';
+const stepLinkClass =
+  'flex min-h-11 items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-link hover:bg-accent hover:text-link-hover';
+const outlineActionLinkClass = cn(
+  buttonVariants({ variant: 'outline', size: 'lg' }),
+  'h-auto min-h-10 border-input px-3 py-2 text-foreground whitespace-normal hover:bg-accent hover:text-foreground hover:no-underline focus-visible:text-foreground focus-visible:no-underline',
+);
+const primaryButtonClass = 'h-auto min-h-10 px-3 py-2 whitespace-normal hover:bg-link-hover';
+const outlineButtonClass =
+  'h-auto min-h-10 border-input px-3 py-2 whitespace-normal hover:bg-accent hover:text-foreground';
+---
+
+<BaseLayout title={title} description={description} breadcrumbs={breadcrumbs}>
+  <header class="max-w-prose">
+    <Badge variant="secondary">System pages</Badge>
+    <h1 class="mt-3 text-3xl font-semibold">Error page</h1>
+    <p class="mt-4 text-base">
+      Three error pages that say what went wrong in plain words, then give a way forward. Each one
+      has next steps and a search, so nobody is left at a dead end.
+    </p>
+    <p class="mt-3 text-sm text-muted-foreground">
+      On a live site each variant is its own page with its own H1. Here they share one page, so each
+      variant uses an H2.
+    </p>
+  </header>
+
+  <nav aria-label="Error variants" class="mt-6">
+    <ul class="flex flex-wrap gap-2">
+      {
+        variants.map(item => (
+          <li>
+            <a
+              href={`#${item.id}`}
+              class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-link hover:bg-accent hover:text-link-hover"
+            >
+              <span class="font-mono text-sm font-semibold">{item.code}</span>
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <script type="application/json" id="error-search-index" set:html={JSON.stringify(searchIndex)}></script>
+
+  <div class="mt-8 grid gap-8">
+    <!-- 404: not found -->
+    <section id="not-found" aria-labelledby="not-found-title" class={sectionClass}>
+      <div class="flex flex-wrap items-start gap-4">
+        <span class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+          <SearchXIcon aria-hidden="true" className="size-6" />
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="font-mono text-sm font-semibold text-muted-foreground">Error 404</p>
+          <h2 id="not-found-title" class="mt-1 text-2xl font-semibold">We could not find that page</h2>
+          <p class="mt-2 max-w-prose">
+            The address <code class="rounded-sm bg-muted px-1 py-0.5 text-sm">{missingPath}</code> does not
+            match any page. It may be mistyped, or the page may have moved.
+          </p>
+        </div>
+      </div>
+
+      <StatusAlert status="info" title="Did you mean the Pricing page?" className="mt-5">
+        The closest match is <a href="/templates/pricing">Pricing</a>, at /templates/pricing.
+      </StatusAlert>
+
+      <h3 class="mt-6 text-lg font-semibold">Next steps</h3>
+      <ol class="mt-2 list-decimal space-y-1 ps-6">
+        <li>Check the address for a typo, such as a missing letter.</li>
+        <li>Search for the page by name below.</li>
+        <li>Start again from one of these pages.</li>
+      </ol>
+      <ul class={linkListClass}>
+        <li>
+          <a href="/" class={stepLinkClass}><HouseIcon aria-hidden="true" className="size-4 shrink-0" />Home page</a>
+        </li>
+        <li>
+          <a href="/templates" class={stepLinkClass}>
+            <LayoutTemplateIcon aria-hidden="true" className="size-4 shrink-0" />All templates
+          </a>
+        </li>
+        <li>
+          <a href="/knowledge" class={stepLinkClass}><BookOpenIcon aria-hidden="true" className="size-4 shrink-0" />Knowledge topics</a>
+        </li>
+        <li>
+          <a href="/docs/" class={stepLinkClass}><CircleHelpIcon aria-hidden="true" className="size-4 shrink-0" />Documentation</a>
+        </li>
+      </ul>
+
+      <form
+        data-error-search
+        action="/templates/error#not-found"
+        method="get"
+        role="search"
+        aria-labelledby="search-404-heading"
+        class="mt-6"
+      >
+        <h3 id="search-404-heading" class="text-lg font-semibold">Search for the missing page</h3>
+        <label for="search-404" class="mt-2 block text-sm font-medium">Page or topic name</label>
+        <div class="mt-1 flex flex-wrap gap-2">
+          <Input id="search-404" name="q" type="search" autoComplete="off" className="min-h-10 h-auto min-w-0 flex-1 basis-56 py-2" />
+          <Button type="submit" size="lg" className={primaryButtonClass}><SearchIcon aria-hidden="true" />Search</Button>
+        </div>
+        <p data-search-status role="status" aria-live="polite" class="mt-2 text-sm"></p>
+        <ul data-search-results class="mt-2 grid gap-1" hidden></ul>
+      </form>
+      <p class="mt-3 text-sm text-muted-foreground">
+        Or press <Kbd>Ctrl</Kbd> <Kbd>K</Kbd> (<Kbd>Cmd</Kbd> <Kbd>K</Kbd> on a Mac) to <button type="button" data-command-palette-trigger class="min-h-6 text-link hover:text-link-hover hover:underline">open the command palette</button>.
+      </p>
+    </section>
+
+    <!-- 500: server error -->
+    <section id="server-error" aria-labelledby="server-error-title" class={sectionClass}>
+      <div class="flex flex-wrap items-start gap-4">
+        <span class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted text-destructive">
+          <ServerCrashIcon aria-hidden="true" className="size-6" />
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="font-mono text-sm font-semibold text-muted-foreground">Error 500</p>
+          <h2 id="server-error-title" class="mt-1 text-2xl font-semibold">Something went wrong on our side</h2>
+          <p class="mt-2 max-w-prose">
+            The server could not finish your request. This is not your fault, and nothing you typed was lost.
+            Most errors like this clear within a few minutes.
+          </p>
+        </div>
+      </div>
+
+      <StatusAlert status="error" title="The request failed with error 500" className="mt-5">
+        If you contact us, quote this reference so we can find the error in our logs.
+      </StatusAlert>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-input bg-background px-4 py-3">
+        <span class="text-sm">Reference</span>
+        <code id="incident-ref" class="font-mono text-base font-semibold">{incidentRef}</code>
+        <Button type="button" variant="outline" size="lg" data-copy-target="incident-ref" className={cn('ms-auto', outlineButtonClass)}>
+          <CopyIcon aria-hidden="true" />Copy reference
+        </Button>
+        <p data-copy-status role="status" aria-live="polite" class="w-full text-sm"></p>
+      </div>
+
+      <h3 class="mt-6 text-lg font-semibold">Next steps</h3>
+      <ol class="mt-2 list-decimal space-y-1 ps-6">
+        <li>Wait a minute, then try again.</li>
+        <li>If it still fails, go back to a page that works.</li>
+        <li>If the error stays for more than an hour, report it with the reference above.</li>
+      </ol>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <Button type="button" size="lg" data-server-retry className={primaryButtonClass}>
+          <RefreshCwIcon aria-hidden="true" /><span data-btn-label>Try again</span>
+        </Button>
+        <a href="/" class={outlineActionLinkClass}>
+          <HouseIcon aria-hidden="true" className="size-4 shrink-0" />Go to the home page
+        </a>
+        <a href="https://github.com/chirag127/clear-paper/issues" class={outlineActionLinkClass}>
+          <LifeBuoyIcon aria-hidden="true" className="size-4 shrink-0" />Report the problem
+        </a>
+      </div>
+      <div data-server-status role="status" aria-live="polite" class="mt-3 text-sm"></div>
+
+      <form
+        data-error-search
+        action="/templates/error#server-error"
+        method="get"
+        role="search"
+        aria-labelledby="search-500-heading"
+        class="mt-6"
+      >
+        <h3 id="search-500-heading" class="text-lg font-semibold">Search another page</h3>
+        <label for="search-500" class="mt-2 block text-sm font-medium">Page or topic name</label>
+        <div class="mt-1 flex flex-wrap gap-2">
+          <Input id="search-500" name="q" type="search" autoComplete="off" className="min-h-10 h-auto min-w-0 flex-1 basis-56 py-2" />
+          <Button type="submit" size="lg" className={primaryButtonClass}><SearchIcon aria-hidden="true" />Search</Button>
+        </div>
+        <p data-search-status role="status" aria-live="polite" class="mt-2 text-sm"></p>
+        <ul data-search-results class="mt-2 grid gap-1" hidden></ul>
+      </form>
+    </section>
+
+    <!-- Offline -->
+    <section id="offline" aria-labelledby="offline-title" class={sectionClass}>
+      <div class="flex flex-wrap items-start gap-4">
+        <span class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted text-warning">
+          <WifiOffIcon aria-hidden="true" className="size-6" />
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="font-mono text-sm font-semibold text-muted-foreground">Offline</p>
+          <h2 id="offline-title" class="mt-1 text-2xl font-semibold">You are offline</h2>
+          <p class="mt-2 max-w-prose">
+            Your device lost its internet connection, so this page could not load. Pages you opened before
+            may still work from the browser cache.
+          </p>
+        </div>
+      </div>
+
+      <StatusAlert status="warning" title="No internet connection" className="mt-5">
+        Changes you make now are not saved until the connection comes back.
+      </StatusAlert>
+
+      <div class="mt-4 rounded-lg border border-input bg-background px-4 py-3">
+        <p class="text-sm font-medium">Connection right now</p>
+        <p data-connection class="mt-1 flex items-center gap-2" data-state="unknown">
+          <span data-when="online" class="hidden items-center gap-2 text-success">
+            <WifiIcon aria-hidden="true" className="size-5 shrink-0" />
+            <span>Online: your browser reports a connection.</span>
+          </span>
+          <span data-when="offline" class="hidden items-center gap-2 text-warning">
+            <WifiOffIcon aria-hidden="true" className="size-5 shrink-0" />
+            <span>Offline: your browser reports no connection.</span>
+          </span>
+          <span data-when="unknown" class="inline-flex items-center gap-2 text-muted-foreground">
+            <CircleHelpIcon aria-hidden="true" className="size-5 shrink-0" />
+            <span>Unknown: turn on JavaScript to see the live status.</span>
+          </span>
+        </p>
+      </div>
+
+      <h3 class="mt-6 text-lg font-semibold">Next steps</h3>
+      <ol class="mt-2 list-decimal space-y-1 ps-6">
+        <li>Check that Wi-Fi or mobile data is on, and that airplane mode is off.</li>
+        <li>Move closer to the router, or restart it.</li>
+        <li>Check the connection again. The page reloads by itself once you are back online.</li>
+      </ol>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <Button type="button" size="lg" data-connection-check className={primaryButtonClass}>
+          <RefreshCwIcon aria-hidden="true" /><span data-btn-label>Check connection again</span>
+        </Button>
+        <a href="/knowledge" class={outlineActionLinkClass}>
+          <BookOpenIcon aria-hidden="true" className="size-4 shrink-0" />Open saved topics
+        </a>
+      </div>
+      <div data-connection-result role="status" aria-live="polite" class="mt-3 text-sm"></div>
+
+      <form
+        data-error-search
+        action="/templates/error#offline"
+        method="get"
+        role="search"
+        aria-labelledby="search-offline-heading"
+        class="mt-6"
+      >
+        <h3 id="search-offline-heading" class="text-lg font-semibold">Search pages you can open</h3>
+        <p class="mt-1 text-sm text-muted-foreground">
+          This search runs in your browser, so it works without a connection.
+        </p>
+        <label for="search-offline" class="mt-2 block text-sm font-medium">Page or topic name</label>
+        <div class="mt-1 flex flex-wrap gap-2">
+          <Input id="search-offline" name="q" type="search" autoComplete="off" className="min-h-10 h-auto min-w-0 flex-1 basis-56 py-2" />
+          <Button type="submit" size="lg" className={primaryButtonClass}><SearchIcon aria-hidden="true" />Search</Button>
+        </div>
+        <p data-search-status role="status" aria-live="polite" class="mt-2 text-sm"></p>
+        <ul data-search-results class="mt-2 grid gap-1" hidden></ul>
+      </form>
+    </section>
+  </div>
+
+  <section aria-labelledby="writing-title" class="mt-10 max-w-prose">
+    <h2 id="writing-title" class="text-2xl font-semibold">How to write an error page</h2>
+    <ul class="mt-3 list-disc space-y-1 ps-6">
+      <li>Say what happened in one short sentence, without blame.</li>
+      <li>Pair the status colour with an icon and a text label.</li>
+      <li>Give at least two ways forward: a search and a link to a page that works.</li>
+      <li>Show a reference for server errors, with a copy button.</li>
+      <li>Return the real HTTP status code: 404 or 500, never 200.</li>
+    </ul>
+    <p class="mt-4">
+      <a href="/templates/auth" class="inline-flex items-center gap-1">
+        Next template: Sign in <ArrowRightIcon aria-hidden="true" className="size-4" />
+      </a>
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  interface IndexEntry {
+    path: string;
+    label: string;
+  }
+
+  const readIndex = (): IndexEntry[] => {
+    const raw = document.getElementById('error-search-index')?.textContent;
+    if (!raw) return [];
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter(
+            (item): item is IndexEntry =>
+              typeof item === 'object' &&
+              item !== null &&
+              typeof (item as IndexEntry).path === 'string' &&
+              typeof (item as IndexEntry).label === 'string',
+          )
+        : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const index = readIndex();
+  const MAX_RESULTS = 8;
+
+  const search = (query: string): IndexEntry[] => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return [];
+    const seen = new Set<string>();
+    return index.filter(entry => {
+      if (seen.has(entry.path)) return false;
+      const text = `${entry.label} ${entry.path.replace(/[/-]/g, ' ')}`.toLowerCase();
+      const hit = words.every(word => text.includes(word));
+      if (hit) seen.add(entry.path);
+      return hit;
+    });
+  };
+
+  const render = (form: HTMLFormElement, query: string) => {
+    const status = form.querySelector<HTMLElement>('[data-search-status]');
+    const list = form.querySelector<HTMLUListElement>('[data-search-results]');
+    if (!status || !list) return;
+    list.replaceChildren();
+    const trimmed = query.trim();
+    if (!trimmed) {
+      list.hidden = true;
+      status.textContent = 'Type a page or topic name, such as "contrast" or "pricing".';
+      return;
+    }
+    const results = search(trimmed);
+    if (results.length === 0) {
+      list.hidden = true;
+      status.textContent = `No pages match "${trimmed}". Try a shorter word, or open the home page.`;
+      return;
+    }
+    const shown = results.slice(0, MAX_RESULTS);
+    status.textContent =
+      results.length > shown.length
+        ? `${results.length} pages match "${trimmed}". Showing the first ${shown.length}.`
+        : `${results.length} ${results.length === 1 ? 'page matches' : 'pages match'} "${trimmed}".`;
+    for (const entry of shown) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = entry.path;
+      link.className = 'flex min-h-11 flex-wrap items-center gap-x-2 rounded-md px-2 py-1 text-link hover:bg-accent hover:text-link-hover';
+      const label = document.createElement('span');
+      label.textContent = entry.label;
+      const path = document.createElement('span');
+      path.className = 'font-mono text-xs text-muted-foreground';
+      path.textContent = entry.path;
+      link.append(label, path);
+      item.append(link);
+      list.append(item);
+    }
+    list.hidden = false;
+  };
+
+  const initialQuery = new URLSearchParams(window.location.search).get('q') ?? '';
+  const targetHash = window.location.hash;
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-error-search]')) {
+    const input = form.querySelector<HTMLInputElement>('input[name="q"]');
+    if (!input) continue;
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      render(form, input.value);
+    });
+    // A query from a no-script submit fills the form that sent it.
+    const formHash = new URL(form.action, window.location.href).hash;
+    if (initialQuery && formHash === targetHash) {
+      input.value = initialQuery;
+      render(form, initialQuery);
+    }
+  }
+
+  // Copy the 500 reference.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-target]')) {
+    const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    button.addEventListener('click', () => {
+      const text = document.getElementById(button.dataset.copyTarget ?? '')?.textContent?.trim() ?? '';
+      if (!status) return;
+      if (!navigator.clipboard) {
+        status.textContent = 'Copy is not available in this browser. Select the reference and copy it.';
+        return;
+      }
+      navigator.clipboard.writeText(text).then(
+        () => {
+          status.textContent = `Reference ${text} copied.`;
+        },
+        () => {
+          status.textContent = 'Could not copy. Select the reference and copy it.';
+        },
+      );
+    });
+  }
+
+  // Ask the server for a small file. True when it answers with a success code.
+  const ping = async (url: string): Promise<boolean> => {
+    try {
+      const response = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const setBusy = (button: HTMLButtonElement, busy: boolean, busyText: string, idleText: string) => {
+    button.disabled = busy;
+    button.setAttribute('aria-busy', String(busy));
+    const label = button.querySelector<HTMLElement>('[data-btn-label]');
+    if (label) label.textContent = busy ? busyText : idleText;
+  };
+
+  // 500: try again checks whether the server answers now.
+  const retry = document.querySelector<HTMLButtonElement>('[data-server-retry]');
+  const retryStatus = document.querySelector<HTMLElement>('[data-server-status]');
+  retry?.addEventListener('click', async () => {
+    if (!retryStatus) return;
+    setBusy(retry, true, 'Trying again...', 'Try again');
+    retryStatus.textContent = 'Loading: asking the server again.';
+    const ok = await ping('/');
+    setBusy(retry, false, 'Trying again...', 'Try again');
+    retryStatus.textContent = ok
+      ? 'Success: the server answered. Go back to the page you wanted.'
+      : 'Error: the server still does not answer. Wait a few minutes, or report the problem.';
+  });
+
+  // Offline: live connection status and a manual check.
+  const connection = document.querySelector<HTMLElement>('[data-connection]');
+  const showConnection = (state: 'online' | 'offline') => {
+    if (!connection) return;
+    connection.dataset.state = state;
+    for (const part of connection.querySelectorAll<HTMLElement>('[data-when]')) {
+      const visible = part.dataset.when === state;
+      part.classList.toggle('hidden', !visible);
+      part.classList.toggle('inline-flex', visible);
+    }
+  };
+  showConnection(navigator.onLine ? 'online' : 'offline');
+  window.addEventListener('online', () => showConnection('online'));
+  window.addEventListener('offline', () => showConnection('offline'));
+
+  const check = document.querySelector<HTMLButtonElement>('[data-connection-check]');
+  const checkResult = document.querySelector<HTMLElement>('[data-connection-result]');
+  check?.addEventListener('click', async () => {
+    if (!checkResult) return;
+    setBusy(check, true, 'Checking...', 'Check connection again');
+    checkResult.textContent = 'Loading: checking the connection.';
+    const ok = navigator.onLine && (await ping('/favicon.svg'));
+    setBusy(check, false, 'Checking...', 'Check connection again');
+    showConnection(ok ? 'online' : 'offline');
+    checkResult.textContent = ok
+      ? 'Success: you are connected. Pages load normally again.'
+      : 'Error: still no connection. Check Wi-Fi or mobile data, then try again.';
+  });
+</script>

@@ -1,0 +1,256 @@
+---
+// One page per knowledgeTree node (140 pages).
+// - Branch nodes (category, subcategory, topic) show an intro and child cards.
+// - Leaf nodes (subtopics) show a short guide: summary, rule, key points,
+//   how Clear Paper applies it, and sources. Guide text lives in ./_guides.
+// - Every page gets the full tree in AppSidebar and a breadcrumb trail.
+// Everything here is static HTML; the sidebar, header and palette are the
+// only React islands, and BaseLayout hydrates them.
+import type { GetStaticPaths } from 'astro';
+import {
+  Accessibility,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ExternalLink,
+  FileText,
+  Folder,
+  LayoutTemplate,
+  type LucideIcon,
+  Palette,
+  Shapes,
+  Type,
+} from 'lucide-react';
+import StatusAlert from '@/components/cp/StatusAlert';
+import { flattenTree, knowledgeCrumbs, knowledgeTree, type NavNode } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { codeParts, guideFor } from './_guides';
+
+export const getStaticPaths = (() =>
+  flattenTree(knowledgeTree).map(({ node, trail }) => ({
+    params: { slug: node.href.replace(/^\/knowledge\//, '') },
+    props: { node, trail },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  node: NavNode;
+  trail: NavNode[];
+}
+
+const { node, trail } = Astro.props;
+
+const iconMap: Record<string, LucideIcon> = { Accessibility, LayoutTemplate, Palette, Shapes, Type };
+const category = trail[0];
+const CategoryIcon = (category.icon && iconMap[category.icon]) || BookOpen;
+const parent = trail.length > 1 ? trail[trail.length - 2] : undefined;
+const kids = node.children ?? [];
+const isLeaf = kids.length === 0;
+const levelName = ['category', 'subcategory', 'topic', 'guide'][trail.length - 1] ?? 'page';
+
+const leavesOf = (item: NavNode): NavNode[] =>
+  item.children?.length ? item.children.flatMap(leavesOf) : [item];
+
+const guide = isLeaf ? guideFor(node.href) : undefined;
+
+// Previous and next guide across the whole knowledge base, in tree order.
+const allLeaves = knowledgeTree.flatMap(leavesOf);
+const leafIndex = isLeaf ? allLeaves.findIndex((leaf) => leaf.href === node.href) : -1;
+const prev = leafIndex > 0 ? allLeaves[leafIndex - 1] : undefined;
+const next = leafIndex >= 0 && leafIndex < allLeaves.length - 1 ? allLeaves[leafIndex + 1] : undefined;
+const siblings = isLeaf && parent ? (parent.children ?? []).filter((item) => item.href !== node.href) : [];
+
+const guideCount = leavesOf(node).length;
+const branchIntro = (() => {
+  if (isLeaf) return '';
+  const topicWord = kids.length === 1 ? 'section' : 'sections';
+  const guideWord = guideCount === 1 ? 'guide' : 'guides';
+  const where = parent ? ` It is part of ${parent.label}.` : '';
+  return `${node.label} has ${kids.length} ${topicWord} with ${guideCount} short ${guideWord} in total.${where} Each guide gives the rule, the key points, how Clear Paper applies it, and its sources.`;
+})();
+
+const description = guide?.summary ?? branchIntro;
+
+/** Short text for a child card: the guide summary for leaves, a count for branches. */
+const childText = (child: NavNode): string => {
+  if (!child.children?.length) return guideFor(child.href)?.summary ?? 'Guide in progress.';
+  const count = leavesOf(child).length;
+  return `${count} ${count === 1 ? 'guide' : 'guides'}: ${child.children.map((item) => item.label).join(', ')}.`;
+};
+
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const codeClass = 'rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground [overflow-wrap:anywhere]';
+---
+
+<BaseLayout title={node.label} description={description} sidebar={knowledgeTree} breadcrumbs={knowledgeCrumbs(node.href)}>
+  <article aria-labelledby="kb-title" class="max-w-3xl">
+    <header>
+      <p class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <CategoryIcon aria-hidden="true" className="size-4 shrink-0" />
+        <span>{category.label}</span>
+        <span aria-hidden="true">·</span>
+        <span>{levelName.charAt(0).toUpperCase() + levelName.slice(1)}</span>
+      </p>
+      <h1 id="kb-title" class="mt-2 text-3xl font-semibold tracking-tight">{node.label}</h1>
+      <p class="mt-4 max-w-prose text-lg leading-relaxed">{description}</p>
+    </header>
+
+    {
+      !isLeaf && (
+        <section aria-labelledby="kb-children" class="mt-10">
+          <h2 id="kb-children" class="text-2xl font-semibold">
+            In this {levelName}
+          </h2>
+          <ul class="mt-4 grid gap-4 md:grid-cols-2">
+            {kids.map((child) => {
+              const ChildIcon = child.children?.length ? Folder : FileText;
+              return (
+                <li>
+                  <article class="relative flex h-full flex-col gap-2 rounded-lg border border-input bg-card p-4 has-[a:hover]:border-primary has-[a:focus-visible]:border-primary">
+                    <h3 class="flex items-start gap-2 text-lg font-semibold">
+                      <ChildIcon aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+                      <a href={child.href} class="after:absolute after:inset-0 after:content-['']">
+                        {child.label}
+                      </a>
+                    </h3>
+                    <p class="text-sm">{childText(child)}</p>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      isLeaf && !guide && (
+        <div class="mt-8">
+          <StatusAlert status="warning" title="This guide is not written yet">
+            The topic is in the tree, but its text is missing. Pick a nearby guide below, or open the{' '}
+            <a href="/knowledge">knowledge base home</a>.
+          </StatusAlert>
+        </div>
+      )
+    }
+
+    {
+      guide && (
+        <>
+          <div class="mt-8">
+            <StatusAlert status="info" title="The rule" hideStatusLabel>
+              {codeParts(guide.rule).map((part) => (part.code ? <code class={codeClass}>{part.text}</code> : part.text))}
+            </StatusAlert>
+          </div>
+
+          <section aria-labelledby="kb-points" class="mt-10">
+            <h2 id="kb-points" class="text-2xl font-semibold">
+              Key points
+            </h2>
+            <ul class="mt-4 max-w-prose list-disc space-y-2 ps-6 leading-relaxed">
+              {guide.points.map((point) => (
+                <li>
+                  {codeParts(point).map((part) => (part.code ? <code class={codeClass}>{part.text}</code> : part.text))}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-labelledby="kb-apply" class="mt-10">
+            <h2 id="kb-apply" class="text-2xl font-semibold">
+              How Clear Paper applies it
+            </h2>
+            <ul class="mt-4 max-w-prose list-disc space-y-2 ps-6 leading-relaxed">
+              {guide.apply.map((point) => (
+                <li>
+                  {codeParts(point).map((part) => (part.code ? <code class={codeClass}>{part.text}</code> : part.text))}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-labelledby="kb-sources" class="mt-10">
+            <h2 id="kb-sources" class="text-2xl font-semibold">
+              Sources
+            </h2>
+            <ol class="mt-4 max-w-prose list-decimal space-y-2 ps-6">
+              {guide.sources.map((source) => (
+                <li>
+                  <a href={source.href} class="inline-flex min-h-6 items-center gap-1 [overflow-wrap:anywhere]">
+                    {source.label}
+                    {isExternal(source.href) && (
+                      <>
+                        <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
+                        <span class="sr-only"> (external site)</span>
+                      </>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </>
+      )
+    }
+
+    {
+      siblings.length > 0 && parent && (
+        <section aria-labelledby="kb-related" class="mt-10">
+          <h2 id="kb-related" class="text-2xl font-semibold">
+            More in {parent.label}
+          </h2>
+          <ul class="mt-4 space-y-1">
+            {siblings.map((item) => (
+              <li>
+                <a href={item.href} class="inline-flex min-h-6 items-center">
+                  {item.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={parent.href} class="inline-flex min-h-6 items-center">
+                All of {parent.label}
+              </a>
+            </li>
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      (prev || next) && (
+        <nav aria-label="Previous and next guide" class="mt-12 border-t border-border pt-6">
+          <ul class="grid gap-3 sm:grid-cols-2">
+            <li>
+              {prev && (
+                <a
+                  href={prev.href}
+                  class="flex h-full flex-col gap-1 rounded-lg border border-input bg-card p-4 hover:border-primary"
+                >
+                  <span class="inline-flex items-center gap-1 text-sm text-muted-foreground">
+                    <ArrowLeft aria-hidden="true" className="size-4" />
+                    Previous guide
+                  </span>
+                  <span class="font-medium">{prev.label}</span>
+                </a>
+              )}
+            </li>
+            <li>
+              {next && (
+                <a
+                  href={next.href}
+                  class="flex h-full flex-col items-end gap-1 rounded-lg border border-input bg-card p-4 text-end hover:border-primary"
+                >
+                  <span class="inline-flex items-center gap-1 text-sm text-muted-foreground">
+                    Next guide
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </span>
+                  <span class="font-medium">{next.label}</span>
+                </a>
+              )}
+            </li>
+          </ul>
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

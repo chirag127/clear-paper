@@ -1,0 +1,80 @@
+---
+title: Colors and tokens
+description: The Clear Paper palette with shadcn variable names, hex values, contrast ratios and usage rules.
+sidebar:
+  label: Colors
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Every color comes from `tokens/tokens.json`.
+Run `npm run build` to regenerate the themes, then `npm run check` to re-run the contrast gate.
+The gate checks 348 pairs, and all of them pass.
+
+## Surfaces and text
+
+| Variable | Hex | Use | Text on it |
+| --- | --- | --- | --- |
+| `--background` | `#FAF7F0` | Page canvas | foreground 16.69:1 |
+| `--card` / `--popover` | `#FFFDF8` | Cards, menus, dialogs, tooltips | foreground 17.56:1 |
+| `--secondary` / `--muted` | `#F1EBDD` | Secondary buttons, muted panels, inline code | foreground 15.02:1 |
+| `--accent` | `#E9E1D0` | Hover and selected rows | foreground 13.73:1 |
+| `--sidebar` | `#F1EBDD` | Sidebars and icon rails | foreground 15.02:1 |
+| `--foreground` | `#1A1713` | Body text and headings | This is the text color |
+| `--muted-foreground` | `#4E473D` | Help text, captions, metadata | 7.04:1 on accent, 8.56:1 on canvas |
+
+## Actions and links
+
+| Variable | Hex | Use | Contrast |
+| --- | --- | --- | --- |
+| `--primary` | `#2F5FD0` | Primary buttons, active marks | white text 5.72:1 |
+| `--link` | `#2F5FD0` | Links at rest | 5.35:1 on canvas, 3.11:1 against body text |
+| `--link-hover` | `#1F45A8` | Links on hover and focus, and all links on accent | 7.93:1 on canvas, 6.52:1 on accent |
+| `--ring` | `#1F45A8` | Focus ring | 7.93:1 on canvas |
+| `--destructive` | `#A11D1D` | Delete actions and errors | white text 7.75:1 |
+
+<Aside type="caution" title="Links on accent backgrounds">
+`--link` on `--accent` is only 4.40:1. On accent surfaces, use `--link-hover` for links.
+</Aside>
+
+## Borders
+
+| Variable | Hex | Use | Contrast |
+| --- | --- | --- | --- |
+| `--input` | `#8C8373` | Borders of inputs, selects, checkboxes, outline buttons | 3.49:1 on canvas, 3.14:1 on muted |
+| `--border` | `#CFC6B4` | Decorative dividers only | no floor |
+
+A control boundary must reach 3:1. That is why controls use `--input` and never `--border`.
+
+## Status colors
+
+| Variable | Hex | On canvas | On card | On muted |
+| --- | --- | --- | --- | --- |
+| `--success` | `#1E6B3A` | 6.09:1 | 6.41:1 | 5.48:1 |
+| `--warning` | `#8A4A00` | 6.41:1 | 6.75:1 | 5.77:1 |
+| `--info` | `#0B5D7A` | 6.86:1 | 7.22:1 | 6.17:1 |
+| `--destructive` | `#A11D1D` | 7.24:1 | 7.62:1 | 6.52:1 |
+
+Never use color alone for meaning. Each status message pairs its color with an icon and a text label, such as "Warning: the import skipped 3 rows".
+
+## Selection
+
+`--selection` (`#F5E08C`) is the text selection color. Body text on it is 13.54:1, and muted text is 6.94:1.
+
+## Chart colors
+
+| Variable | Hex | On canvas | On muted |
+| --- | --- | --- | --- |
+| `--chart-1` | `#2F5FD0` | 5.35:1 | 4.81:1 |
+| `--chart-2` | `#C2410C` | 4.83:1 | 4.35:1 |
+| `--chart-3` | `#15803D` | 4.68:1 | 4.21:1 |
+| `--chart-4` | `#7E22CE` | 6.52:1 | 5.87:1 |
+| `--chart-5` | `#B45309` | 4.69:1 | 4.22:1 |
+| `--chart-6` | `#0E7490` | 5.00:1 | 4.50:1 |
+
+Every chart color passes 3:1 for graphics on every surface. See the [ECharts theme](/docs/theme/echarts/) for how the series order is used.
+
+## Radius
+
+`--radius` is `0.5rem`. The shadcn scale derives from it: `--radius-sm` is 0.6x, `--radius-md` is 0.8x, and `--radius-xl` is 1.4x.

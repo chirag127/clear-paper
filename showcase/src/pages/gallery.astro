@@ -1,0 +1,96 @@
+---
+// Component gallery: every shadcn/ui and Clear Paper (cp) component in its
+// states, grouped into sections with a table of contents and the sidebar.
+// Each section is one React island. Islands below the fold use client:visible,
+// so their JavaScript loads only when the reader scrolls to them.
+import type { Crumb } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ActionsSection from './_gallery/ActionsSection';
+import ChatSection from './_gallery/ChatSection';
+import DataSection from './_gallery/DataSection';
+import DisplaySection from './_gallery/DisplaySection';
+import FeedbackSection from './_gallery/FeedbackSection';
+import FormsSection from './_gallery/FormsSection';
+import { gallerySections, gallerySidebar } from './_gallery/gallery-sections';
+import MediaSection from './_gallery/MediaSection';
+import NavigationSection from './_gallery/NavigationSection';
+import OverlaysSection from './_gallery/OverlaysSection';
+import PaletteSection from './_gallery/PaletteSection';
+
+const title = 'Component gallery';
+const description =
+  'Every shadcn/ui and Clear Paper component in the Clear Paper theme, with default, hover, disabled, error, loading and empty states.';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: title, href: '/gallery' },
+];
+
+const exampleCount = gallerySections.reduce((total, section) => total + section.examples.length, 0);
+---
+
+<BaseLayout title={title} description={description} sidebar={gallerySidebar} breadcrumbs={breadcrumbs}>
+  <header class="max-w-prose">
+    <h1 class="text-3xl font-semibold">Component gallery</h1>
+    <p class="mt-4 text-base">
+      {exampleCount} examples in {gallerySections.length} sections. Each one shows the states that matter: default,
+      hover and focus, disabled, error, loading and empty. Open "Show code" under any example to copy it.
+    </p>
+    <p class="mt-3 text-sm text-muted-foreground">
+      Press Tab to see the focus ring on every control. Press Ctrl+K (Cmd+K on a Mac) to search the whole site.
+    </p>
+  </header>
+
+  <nav aria-labelledby="gallery-toc-heading" class="mt-8 rounded-xl border border-border bg-card p-4 sm:p-5">
+    <h2 id="gallery-toc-heading" class="text-lg font-semibold">On this page</h2>
+    <ol class="mt-3 grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+      {
+        gallerySections.map((section) => (
+          <li class="min-w-0">
+            <a href={`#${section.id}`} class="font-semibold">
+              {section.title}
+            </a>
+            <ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+              {section.examples.map((example) => (
+                <li>
+                  <a href={`#${example.id}`}>{example.title}</a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+
+  {
+    gallerySections.map((section) => {
+      // Hydration directives need statically imported components, so each
+      // island is picked by id below instead of through a lookup table.
+      const { id } = section;
+      return (
+        <section id={section.id} aria-labelledby={`${section.id}-heading`} class="mt-12 scroll-mt-24">
+          <h2 id={`${section.id}-heading`} class="text-2xl font-semibold">
+            {section.title}
+          </h2>
+          <p class="mt-2 max-w-prose text-base">{section.description}</p>
+          <div class="mt-6">
+            {id === 'palette' && <PaletteSection client:load />}
+            {id === 'actions' && <ActionsSection client:visible />}
+            {id === 'forms' && <FormsSection client:visible />}
+            {id === 'overlays' && <OverlaysSection client:visible />}
+            {id === 'navigation' && <NavigationSection client:visible />}
+            {id === 'display' && <DisplaySection client:visible />}
+            {id === 'feedback' && <FeedbackSection client:visible />}
+            {id === 'chat' && <ChatSection client:visible />}
+            {id === 'data' && <DataSection client:visible />}
+            {id === 'media' && <MediaSection client:visible />}
+          </div>
+          <p class="mt-6 text-sm">
+            <a href="#gallery-toc-heading">Back to the table of contents</a>
+          </p>
+        </section>
+      );
+    })
+  }
+</BaseLayout>

@@ -1,0 +1,63 @@
+---
+import '../styles/globals.css';
+import AppSidebar from '@/components/cp/AppSidebar';
+import Breadcrumbs from '@/components/cp/Breadcrumbs';
+import CommandPalette from '@/components/cp/CommandPalette';
+import SiteFooter from '@/components/cp/SiteFooter';
+import SiteHeader from '@/components/cp/SiteHeader';
+import { Toaster } from '@/components/ui/sonner';
+import { type Crumb, type NavNode, siteNav } from '@/data/nav';
+
+interface Props {
+  title: string;
+  description: string;
+  sidebar?: NavNode[];
+  breadcrumbs?: Crumb[];
+  wide?: boolean;
+}
+
+const { title, description, sidebar, breadcrumbs = [], wide = false } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const pageTitle = title === 'Clear Paper' ? title : `${title} | Clear Paper`;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{pageTitle}</title>
+    <!-- Blocking on purpose: applies the saved text size before first paint. -->
+    <script is:inline src="/cp-init.js"></script>
+  </head>
+  <body class="min-h-screen">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2"
+    >
+      Skip to main content
+    </a>
+    <SiteHeader client:load nav={siteNav} currentPath={currentPath} />
+    <div class:list={['mx-auto flex gap-8 px-4', wide ? 'max-w-none' : 'max-w-7xl']}>
+      {
+        sidebar && (
+          <aside class="hidden w-72 shrink-0 lg:block">
+            <AppSidebar client:load tree={sidebar} currentPath={currentPath} />
+          </aside>
+        )
+      }
+      <div class="min-w-0 flex-1 py-6">
+        {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
+        <main id="main" tabindex="-1" class="py-4">
+          <slot />
+        </main>
+      </div>
+    </div>
+    <SiteFooter />
+    <Toaster client:idle />
+    <CommandPalette client:idle nav={siteNav} />
+  </body>
+</html>

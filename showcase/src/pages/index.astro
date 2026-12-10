@@ -1,0 +1,687 @@
+---
+// Home page: what Clear Paper is, live samples of the theme and links to every
+// part of the showcase. Static parts render as plain HTML. Only the parts that
+// need state (chart, text size, combobox, date picker, carousel) hydrate.
+import type { EChartsOption } from 'echarts';
+import {
+  Accessibility,
+  AppWindow,
+  ArrowRight,
+  BookOpen,
+  Code,
+  Contrast,
+  ExternalLink,
+  FileText,
+  Focus,
+  Keyboard,
+  LayoutTemplate,
+  Newspaper,
+  Shapes,
+  Type,
+  ZoomIn,
+} from 'lucide-react';
+import CarouselWithPause from '@/components/cp/CarouselWithPause';
+import DateRangePicker from '@/components/cp/DateRangePicker';
+import EChart from '@/components/cp/EChart';
+import ImageHero from '@/components/cp/ImageHero';
+import MultiSelect from '@/components/cp/MultiSelect';
+import StatCard from '@/components/cp/StatCard';
+import StatusAlert from '@/components/cp/StatusAlert';
+import TextSizeControl from '@/components/cp/TextSizeControl';
+import { buttonVariants } from '@/components/ui/button';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { flattenTree, knowledgeTree, templateNav } from '@/data/nav';
+import { cn } from '@/lib/utils';
+
+// Primary buttons darken to link-hover on hover, so white text keeps well over 4.5:1.
+const primaryButton = cn(
+  buttonVariants({ variant: 'default', size: 'lg' }),
+  'h-auto min-h-9 py-1.5 text-start whitespace-normal text-primary-foreground no-underline hover:bg-link-hover hover:text-primary-foreground hover:no-underline focus-visible:no-underline',
+);
+// Buttons wrap their label at large text sizes instead of widening the page.
+const outlineButton = cn(
+  buttonVariants({ variant: 'outline', size: 'lg' }),
+  'h-auto min-h-9 py-1.5 text-start whitespace-normal border-input text-foreground no-underline hover:text-foreground hover:no-underline focus-visible:no-underline',
+);
+
+const knowledgeCount = flattenTree(knowledgeTree).length;
+const templateCount = templateNav.reduce((sum, group) => sum + (group.children?.length ?? 0), 0);
+
+// Three ways to use the theme. Each card names the real file it ships.
+const platforms = [
+  {
+    title: 'shadcn/ui',
+    file: 'web/shadcn-theme.css',
+    body: 'One CSS file with the shadcn variable names. Import it after Tailwind CSS 4 and every shadcn component picks up the palette, radius and fonts.',
+    link: { label: 'Install for shadcn/ui', href: '/docs/getting-started/install/' },
+    icon: Shapes,
+  },
+  {
+    title: 'Astro Starlight',
+    file: 'web/starlight-theme.css',
+    body: 'Add it to customCss and Starlight docs and starlight-blog posts use the same warm paper and dark ink. The docs and blog on this site use it.',
+    link: { label: 'Open the Starlight docs', href: '/docs/' },
+    icon: BookOpen,
+  },
+  {
+    title: 'Plain HTML',
+    file: 'web/basecoat-theme.css',
+    body: 'For pages without React. Load Basecoat, then this file. A stray dark class changes nothing, because the theme is light only.',
+    link: { label: 'Read about the colors', href: '/docs/theme/colors/' },
+    icon: Code,
+  },
+];
+
+// Low-vision safety net, in plain words.
+const safetyNet = [
+  {
+    icon: Contrast,
+    title: 'Contrast you can read',
+    body: 'Body text is 16.7:1 on the page. Every text colour passes 4.5:1. Control borders and focus rings pass 3:1.',
+  },
+  {
+    icon: Focus,
+    title: 'Focus is always visible',
+    body: 'Press Tab anywhere. A 2px blue ring with a 2px gap shows where you are, on every link, button and field.',
+  },
+  {
+    icon: ZoomIn,
+    title: 'Text sizes up to 150%',
+    body: 'The size you pick is saved and applied before the page paints, so there is no flash of small text.',
+  },
+  {
+    icon: Accessibility,
+    title: 'Motion only when wanted',
+    body: 'When your system asks for reduced motion, animation stops. Carousels never play on their own.',
+  },
+];
+
+// Contrast on the page background (#FAF7F0), measured with the WCAG formula.
+const textContrast: { name: string; ratio: number }[] = [
+  { name: 'Body text', ratio: 16.69 },
+  { name: 'Muted text', ratio: 8.56 },
+  { name: 'Link hover', ratio: 7.93 },
+  { name: 'Destructive', ratio: 7.25 },
+  { name: 'Info', ratio: 6.86 },
+  { name: 'Warning', ratio: 6.41 },
+  { name: 'Success', ratio: 6.1 },
+  { name: 'Link', ratio: 5.35 },
+];
+
+const contrastOption: EChartsOption = {
+  grid: { left: 8, right: 48, top: 8, bottom: 8, containLabel: true },
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  xAxis: { type: 'value', name: 'Ratio', min: 0, max: 18 },
+  yAxis: {
+    type: 'category',
+    inverse: true,
+    data: textContrast.map((item) => item.name),
+  },
+  series: [
+    {
+      name: 'Contrast ratio',
+      type: 'bar',
+      data: textContrast.map((item) => item.ratio),
+      label: { show: true, position: 'right' },
+      markLine: {
+        symbol: 'none',
+        data: [{ xAxis: 4.5, name: 'AA minimum' }],
+        label: { formatter: 'AA 4.5' },
+      },
+    },
+  ],
+};
+
+// Swatches use theme classes, never hex values in styles. The hex is text only.
+const swatches = [
+  { name: 'Background', token: '--background', hex: '#FAF7F0', swatch: 'bg-background', note: 'Page canvas' },
+  { name: 'Card', token: '--card', hex: '#FFFDF8', swatch: 'bg-card', note: 'Cards and popovers' },
+  { name: 'Secondary', token: '--secondary', hex: '#F1EBDD', swatch: 'bg-secondary', note: 'Footer, sidebar, muted panels' },
+  { name: 'Accent', token: '--accent', hex: '#E9E1D0', swatch: 'bg-accent', note: 'Hover and active rows' },
+  { name: 'Foreground', token: '--foreground', hex: '#1A1713', swatch: 'bg-foreground', note: 'Body text, 16.69:1' },
+  { name: 'Primary', token: '--primary', hex: '#2F5FD0', swatch: 'bg-primary', note: 'Buttons and links, 5.35:1' },
+  { name: 'Ring', token: '--ring', hex: '#1F45A8', swatch: 'bg-ring', note: 'Focus ring, 7.93:1' },
+  { name: 'Input', token: '--input', hex: '#8C8373', swatch: 'bg-input', note: 'Control borders, 3.50:1' },
+  { name: 'Success', token: '--success', hex: '#1E6B3A', swatch: 'bg-success', note: 'Success text, 6.10:1' },
+  { name: 'Warning', token: '--warning', hex: '#8A4A00', swatch: 'bg-warning', note: 'Warning text, 6.41:1' },
+  { name: 'Destructive', token: '--destructive', hex: '#A11D1D', swatch: 'bg-destructive', note: 'Errors, 7.25:1' },
+  { name: 'Selection', token: '--selection', hex: '#F5E08C', swatch: 'bg-selection', note: 'Selected text' },
+];
+
+const componentOptions = [
+  { value: 'button', label: 'Button', group: 'Actions' },
+  { value: 'dropdown-menu', label: 'Dropdown menu', group: 'Actions' },
+  { value: 'command', label: 'Command palette', group: 'Actions' },
+  { value: 'input', label: 'Input', group: 'Forms' },
+  { value: 'select', label: 'Select', group: 'Forms' },
+  { value: 'calendar', label: 'Calendar', group: 'Forms' },
+  { value: 'checkbox', label: 'Checkbox', group: 'Forms' },
+  { value: 'dialog', label: 'Dialog', group: 'Overlays' },
+  { value: 'sheet', label: 'Sheet', group: 'Overlays' },
+  { value: 'tooltip', label: 'Tooltip', group: 'Overlays' },
+  { value: 'data-table', label: 'Data table', group: 'Data' },
+  { value: 'chart', label: 'Chart (ECharts)', group: 'Data', keywords: ['graph', 'plot'] },
+];
+
+const templateSlides = [
+  {
+    title: 'Landing page',
+    body: 'A product page with a hero, a feature list, customer quotes and one clear call to action.',
+    link: { label: 'Open the landing template', href: '/templates/landing' },
+  },
+  {
+    title: 'Dashboard',
+    body: 'Key figures with trends in words and icons, ECharts charts with table fallbacks and a dense data grid.',
+    link: { label: 'Open the dashboard template', href: '/templates/dashboard' },
+  },
+  {
+    title: 'Article',
+    body: 'Long-form reading at a comfortable line length, with breadcrumbs, a table of contents and code samples.',
+    link: { label: 'Open the article template', href: '/templates/article' },
+  },
+  {
+    title: 'Pricing',
+    body: 'Plan cards and a comparison table where every tick also has a text label.',
+    link: { label: 'Open the pricing template', href: '/templates/pricing' },
+  },
+  {
+    title: 'Settings',
+    body: 'Grouped forms with visible labels, help text, inline errors and a saved state.',
+    link: { label: 'Open the settings template', href: '/templates/settings' },
+  },
+  {
+    title: 'Calculator',
+    body: 'A loan calculator with large inputs, live results and a chart of the repayments.',
+    link: { label: 'Open the calculator template', href: '/templates/calculator' },
+  },
+];
+
+const destinations = [
+  {
+    title: 'Component gallery',
+    href: '/gallery',
+    icon: Shapes,
+    body: 'Every shadcn/ui component in the theme, with empty, loading, error and success states.',
+  },
+  {
+    title: 'Templates',
+    href: '/templates',
+    icon: LayoutTemplate,
+    body: `${templateCount} ready page layouts, from a landing page to a sign-in form and an error page.`,
+  },
+  {
+    title: 'Knowledge demo',
+    href: '/knowledge',
+    icon: BookOpen,
+    body: `${knowledgeCount} topics, four levels deep, with a collapsible sidebar and breadcrumbs.`,
+  },
+  {
+    title: 'App demo',
+    href: '/app',
+    icon: AppWindow,
+    body: 'A dense issue tracker: resizable panes, a virtualized grid, filters and toasts.',
+  },
+  {
+    title: 'Docs',
+    href: '/docs/',
+    icon: FileText,
+    body: 'Install steps and the full palette, served by Astro Starlight in the same theme.',
+  },
+  {
+    title: 'Blog',
+    href: '/blog/',
+    icon: Newspaper,
+    body: 'Release notes and design decisions, served by starlight-blog.',
+  },
+];
+
+const installFonts =
+  'npm install @fontsource-variable/atkinson-hyperlegible-next @fontsource-variable/atkinson-hyperlegible-mono';
+
+const installShadcn = `/* src/styles/globals.css */
+@import "tailwindcss";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/atkinson-hyperlegible-mono";
+@import "./clear-paper/shadcn-theme.css";`;
+
+const installStarlight = `// astro.config.mjs
+starlight({
+  title: 'My docs',
+  customCss: [
+    '@fontsource-variable/atkinson-hyperlegible-next',
+    '@fontsource-variable/atkinson-hyperlegible-mono',
+    './src/styles/starlight-theme.css',
+  ],
+  head: [{ tag: 'script', attrs: { src: '/cp-init.js' } }],
+});`;
+
+const installHtml = `<!-- In <head>, before any other script -->
+<script src="/cp-init.js"></script>
+<link rel="stylesheet" href="/basecoat.css">
+<link rel="stylesheet" href="/basecoat-theme.css">`;
+
+const snippets = [
+  { id: 'install-shadcn', title: 'shadcn/ui on Tailwind CSS 4', code: installShadcn },
+  { id: 'install-starlight', title: 'Astro Starlight', code: installStarlight },
+  { id: 'install-html', title: 'Plain HTML with Basecoat', code: installHtml },
+];
+
+const toasts = [
+  { kind: 'success', label: 'Show a success toast' },
+  { kind: 'info', label: 'Show an info toast' },
+  { kind: 'warning', label: 'Show a warning toast' },
+  { kind: 'error', label: 'Show an error toast' },
+];
+---
+
+<BaseLayout
+  title="Clear Paper"
+  description="Clear Paper is a readable, warm-paper light theme for shadcn/ui, Astro Starlight and plain HTML. Text keeps 4.5:1 contrast and focus is always visible."
+>
+  <ImageHero
+    className="grid-cols-1"
+    headingLevel={1}
+    eyebrow="Clear Paper 0.3.0, a light theme"
+    title="Readable warm paper for shadcn/ui, Starlight and plain HTML"
+    subtitle="Dark ink on a soft paper background. Every text colour passes 4.5:1, focus rings are always visible and text grows to 150%."
+    actions={[
+      { label: 'Browse the gallery', href: '/gallery' },
+      { label: 'See the templates', href: '/templates', variant: 'outline' },
+      { label: 'Install it', href: '#install', variant: 'secondary' },
+    ]}
+  />
+
+  <!-- Three ways to use the theme: a three-column card row. -->
+  <section aria-labelledby="platforms-heading" class="mt-16">
+    <h2 id="platforms-heading" class="text-2xl font-semibold">One palette, three places</h2>
+    <p class="mt-2 max-w-prose text-muted-foreground">
+      One tokens file builds every theme file, so a button in React, a Starlight page and a plain HTML form
+      look the same.
+    </p>
+    <ul class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+      {
+        platforms.map((platform) => {
+          const Icon = platform.icon;
+          return (
+            <li class="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+              <span class="inline-flex size-10 items-center justify-center rounded-lg bg-secondary text-foreground">
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
+              <h3 class="text-lg font-semibold">{platform.title}</h3>
+              <p class="text-muted-foreground">{platform.body}</p>
+              <p class="text-sm">
+                Ships as <code class="rounded-sm bg-muted px-1 py-0.5 text-foreground">{platform.file}</code>
+              </p>
+              <p class="mt-auto pt-1">
+                <a href={platform.link.href} class="inline-flex items-center gap-1 font-medium">
+                  {platform.link.label}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </a>
+              </p>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <!-- Low-vision safety net: text list on the left, a live control on the right. -->
+  <section aria-labelledby="reading-heading" class="mt-16 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <div>
+      <h2 id="reading-heading" class="text-2xl font-semibold">Made for tired and low-vision eyes</h2>
+      <p class="mt-2 max-w-prose text-muted-foreground">
+        The theme allows dialogs, carousels, motion and text over images. A safety net keeps each of them
+        readable.
+      </p>
+      <ul class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        {
+          safetyNet.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li class="flex gap-3">
+                <Icon aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+                <div>
+                  <h3 class="font-semibold">{item.title}</h3>
+                  <p class="mt-1 text-muted-foreground">{item.body}</p>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+
+    <div class="flex flex-col gap-5 rounded-xl border border-border bg-secondary p-5 text-secondary-foreground">
+      <div>
+        <h3 class="flex items-center gap-2 text-lg font-semibold">
+          <Type aria-hidden="true" className="size-5" />
+          Try a larger text size
+        </h3>
+        <p class="mt-1 text-sm">
+          Pick a size. The whole page grows, and the choice is kept for your next visit.
+        </p>
+      </div>
+      <TextSizeControl client:visible variant="inline" />
+      <p class="rounded-lg border border-border bg-card p-4 leading-relaxed text-card-foreground">
+        Atkinson Hyperlegible Next was drawn for readers with low vision. Letters such as I, l and 1, or O
+        and 0, have distinct shapes, so words stay clear at any size.
+      </p>
+      <div>
+        <h3 class="flex items-center gap-2 text-lg font-semibold">
+          <Keyboard aria-hidden="true" className="size-5" />
+          Find any page fast
+        </h3>
+        <p class="mt-1 text-sm">
+          Press <kbd class="rounded-sm border border-input bg-background px-1.5 py-0.5 font-mono text-xs">Ctrl</kbd>
+          +
+          <kbd class="rounded-sm border border-input bg-background px-1.5 py-0.5 font-mono text-xs">K</kbd>
+          (or Cmd+K on a Mac) to search all pages and topics.
+        </p>
+        <button type="button" data-command-palette-trigger class={cn(outlineButton, 'mt-3 bg-card')}>
+          Open the command palette
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Palette: a dense swatch grid. -->
+  <section aria-labelledby="palette-heading" class="mt-16">
+    <h2 id="palette-heading" class="text-2xl font-semibold">The palette</h2>
+    <p class="mt-2 max-w-prose text-muted-foreground">
+      Shadcn variable names, so existing components need no changes. Ratios are measured on the page
+      background.
+    </p>
+    <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      {
+        swatches.map((item) => (
+          <li class="flex flex-col gap-2">
+            <span aria-hidden="true" class={cn('block h-16 rounded-lg border border-input', item.swatch)} />
+            <span class="font-semibold">{item.name}</span>
+            <span class="font-mono text-sm text-muted-foreground">
+              {item.token}
+              <br />
+              {item.hex}
+            </span>
+            <span class="text-sm text-muted-foreground">{item.note}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-4">
+      <a href="/docs/theme/colors/" class="inline-flex items-center gap-1 font-medium">
+        Full color reference in the docs
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </a>
+    </p>
+  </section>
+
+  <!-- Live components: stat cards, a chart, status messages, toasts and form controls. -->
+  <section aria-labelledby="live-heading" class="mt-16">
+    <h2 id="live-heading" class="text-2xl font-semibold">Live components</h2>
+    <p class="mt-2 max-w-prose text-muted-foreground">
+      These are the real components from this site, not pictures. Use them with a mouse, a keyboard or a
+      screen reader.
+    </p>
+
+    <h3 class="mt-8 text-xl font-semibold">Key figures</h3>
+    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatCard
+        label="Body text contrast"
+        value="16.69:1"
+        description="Foreground on background"
+        trend={{ direction: 'up', text: '12.19 above the 4.5:1 minimum' }}
+      />
+      <StatCard
+        label="Muted text contrast"
+        value="8.56:1"
+        description="Secondary text on background"
+        trend={{ direction: 'up', text: '4.06 above the 4.5:1 minimum' }}
+      />
+      <StatCard
+        label="Link contrast"
+        value="5.35:1"
+        description="Also 3.12:1 against body text"
+        trend={{ direction: 'up', text: '0.85 above the 4.5:1 minimum' }}
+      />
+      <StatCard
+        label="Control border contrast"
+        value="3.50:1"
+        description="Input borders on background"
+        trend={{ direction: 'up', text: '0.50 above the 3:1 minimum' }}
+      />
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
+      <div class="min-w-0">
+        <EChart
+          client:visible
+          title="Contrast of each text colour on the page background"
+          description="Every bar passes the 4.5:1 line for normal text (WCAG AA)."
+          height={340}
+          option={contrastOption}
+          table={{
+            columns: ['Text colour', 'Contrast ratio'],
+            rows: textContrast.map((item) => [item.name, `${item.ratio.toFixed(2)}:1`]),
+          }}
+        />
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <h3 class="text-xl font-semibold">Status messages</h3>
+        <p class="text-muted-foreground">Each status has an icon and a text label. Colour is never the only signal.</p>
+        <StatusAlert status="success" title="Theme installed">
+          All 23 theme files were built from tokens.json.
+        </StatusAlert>
+        <StatusAlert status="info" title="Light only">
+          Clear Paper has no dark variant. <a href="/docs/getting-started/install/">See the install steps</a>.
+        </StatusAlert>
+        <StatusAlert status="warning" title="Link on accent is 4.40:1">
+          On accent backgrounds, use the link-hover colour for links.
+        </StatusAlert>
+        <StatusAlert status="error" title="Contrast check failed">
+          A text pair below 4.5:1 stops the build until it is fixed.
+        </StatusAlert>
+
+        <h3 class="mt-4 text-xl font-semibold">Toasts</h3>
+        <p class="text-muted-foreground">Toasts appear at the bottom of the screen and also show an icon.</p>
+        <div class="flex flex-wrap gap-2">
+          {
+            toasts.map((item) => (
+              <button type="button" data-toast={item.kind} class={outlineButton}>
+                {item.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <h3 class="mt-10 text-xl font-semibold">Form controls</h3>
+    <p class="mt-1 max-w-prose text-muted-foreground">Labels stay visible above each field. Help text sits under the label.</p>
+    <div class="mt-4 grid grid-cols-1 gap-6 rounded-xl border border-border bg-card p-5 md:grid-cols-2">
+      <MultiSelect
+        client:visible
+        label="Components for your project"
+        description="Search, then pick as many as you need."
+        options={componentOptions}
+        defaultValue={['button', 'data-table']}
+      />
+      <DateRangePicker
+        client:visible
+        label="Review window"
+        description="Choose a start and an end date, or a preset."
+      />
+    </div>
+  </section>
+
+  <!-- Templates: a carousel with visible controls, never autoplaying. -->
+  <section aria-labelledby="templates-heading" class="mt-16">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 id="templates-heading" class="text-2xl font-semibold">Start from a template</h2>
+        <p class="mt-2 max-w-prose text-muted-foreground">
+          Six of the {templateCount} templates. Use the buttons or the slide picker to move between them.
+        </p>
+      </div>
+      <a href="/templates" class="inline-flex items-center gap-1 font-medium">
+        All templates
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </a>
+    </div>
+    <CarouselWithPause client:visible label="Featured templates" slides={templateSlides} className="mt-6" />
+  </section>
+
+  <!-- Destinations: a two-by-three link grid. -->
+  <section aria-labelledby="explore-heading" class="mt-16">
+    <h2 id="explore-heading" class="text-2xl font-semibold">Explore the showcase</h2>
+    <ul class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        destinations.map((item) => {
+          const Icon = item.icon;
+          return (
+            <li class="flex gap-4 rounded-xl border border-border bg-card p-5">
+              <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-foreground">
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
+              <div>
+                <h3 class="text-lg font-semibold">
+                  <a href={item.href}>{item.title}</a>
+                </h3>
+                <p class="mt-1 text-muted-foreground">{item.body}</p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div class="mt-6 grid grid-cols-1 gap-6 rounded-xl border border-border bg-secondary p-5 sm:grid-cols-3">
+      {
+        templateNav.map((group) => (
+          <nav aria-labelledby={`home-${group.href.split('#')[1]}`}>
+            <h3 id={`home-${group.href.split('#')[1]}`} class="font-semibold">
+              {group.label} templates
+            </h3>
+            <ul class="mt-2 flex flex-col gap-1">
+              {(group.children ?? []).map((child) => (
+                <li>
+                  <a href={child.href}>{child.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Install: steps on the left, code on the right. -->
+  <section id="install" aria-labelledby="install-heading" class="mt-16 scroll-mt-24">
+    <h2 id="install-heading" class="text-2xl font-semibold">Install</h2>
+    <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+      <div>
+        <ol class="list-decimal space-y-3 ps-6">
+          <li>Install the two font packages.</li>
+          <li>
+            Copy the theme file for your stack from the <code class="rounded-sm bg-muted px-1 py-0.5">web/</code>
+            folder of the repository.
+          </li>
+          <li>
+            Copy <code class="rounded-sm bg-muted px-1 py-0.5">cp-init.js</code> to your public folder and load it
+            in the head, so the saved text size applies before paint.
+          </li>
+          <li>Remove any dark-mode block. Clear Paper is light only.</li>
+          <li>Press Tab on a page. Every control should show a blue focus ring.</li>
+        </ol>
+        <p class="mt-4 flex flex-wrap gap-2">
+          <a href="/docs/getting-started/install/" class={primaryButton}>Read the install guide</a>
+          <a href="https://github.com/chirag127/clear-paper" rel="noopener noreferrer" class={outlineButton}>
+            Source on GitHub
+            <span class="sr-only">(external site)</span>
+            <ExternalLink aria-hidden="true" className="size-4" />
+          </a>
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-5">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-semibold">Fonts</h3>
+            <span class="flex items-center gap-2">
+              <span id="install-fonts-status" aria-live="polite" class="text-sm text-success"></span>
+              <button type="button" data-copy="install-fonts" class={buttonVariants({ variant: 'outline' })}>
+                Copy<span class="sr-only"> the font install command</span>
+              </button>
+            </span>
+          </div>
+          <pre
+            id="install-fonts"
+            class="mt-2 rounded-lg border border-input bg-card p-4 font-mono text-sm wrap-anywhere whitespace-pre-wrap"><code>{installFonts}</code></pre>
+        </div>
+        {
+          snippets.map((snippet) => (
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-semibold">{snippet.title}</h3>
+                <span class="flex items-center gap-2">
+                  <span id={`${snippet.id}-status`} aria-live="polite" class="text-sm text-success" />
+                  <button type="button" data-copy={snippet.id} class={buttonVariants({ variant: 'outline' })}>
+                    Copy<span class="sr-only"> the {snippet.title} snippet</span>
+                  </button>
+                </span>
+              </div>
+              <pre
+                id={snippet.id}
+                class="mt-2 rounded-lg border border-input bg-card p-4 font-mono text-sm wrap-anywhere whitespace-pre-wrap"
+              ><code>{snippet.code}</code></pre>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { toast } from 'sonner';
+
+  // Copy buttons: copy the code block named in data-copy and say so in text.
+  // One timer per button, so a second click is not cleared early by the first.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    let clearTimer: number | undefined;
+    button.addEventListener('click', async () => {
+      const id = button.dataset.copy ?? '';
+      const source = document.getElementById(id);
+      const status = document.getElementById(`${id}-status`);
+      if (!source || !status) return;
+      try {
+        await navigator.clipboard.writeText(source.textContent ?? '');
+        status.textContent = 'Copied';
+        status.className = 'text-sm text-success';
+      } catch {
+        status.textContent = 'Copy failed. Select the text and copy it by hand.';
+        status.className = 'text-sm text-destructive';
+      }
+      window.clearTimeout(clearTimer);
+      clearTimer = window.setTimeout(() => {
+        status.textContent = '';
+      }, 4000);
+    });
+  }
+
+  // Toast samples. The Toaster itself is rendered by BaseLayout.
+  const messages = {
+    success: () => toast.success('Theme saved', { description: 'Your pages now use Clear Paper.' }),
+    info: () => toast.info('Text size is remembered', { description: 'It applies on every page of this site.' }),
+    warning: () =>
+      toast.warning('Link on accent is 4.40:1', { description: 'Use the link-hover colour on accent backgrounds.' }),
+    error: () => toast.error('Could not load the chart', { description: 'Check your connection, then try again.' }),
+  } as const;
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-toast]')) {
+    button.addEventListener('click', () => {
+      const kind = button.dataset.toast as keyof typeof messages | undefined;
+      if (kind && kind in messages) messages[kind]();
+    });
+  }
+</script>

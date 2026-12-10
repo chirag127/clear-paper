@@ -1,0 +1,31 @@
+---
+// Index of all page templates. Linked from the Templates menu.
+import PlaceholderPage from '@/components/cp/PlaceholderPage.astro';
+import { templateNav } from '@/data/nav';
+
+const sectionId: Record<string, string> = {
+  Marketing: 'marketing',
+  Product: 'product',
+  'System pages': 'system',
+};
+---
+
+<PlaceholderPage
+  title="Templates"
+  description="Full page templates built with Clear Paper: marketing pages, product screens and system pages."
+>
+  {
+    templateNav.map((group) => (
+      <section id={sectionId[group.label]} class="mt-8">
+        <h2 class="text-2xl font-semibold">{group.label}</h2>
+        <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+          {group.children?.map((page) => (
+            <li>
+              <a href={page.href}>{page.label}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</PlaceholderPage>

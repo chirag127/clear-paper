@@ -1,0 +1,414 @@
+---
+// Landing page template: a SaaS-style page for "Ledgerline", a sample finance
+// tool hub for small businesses. Sections: centered hero, customer name row,
+// features, testimonial carousel, metrics, pricing teaser, FAQ, call to action.
+// The site footer comes from BaseLayout.
+//
+// Only the carousel needs JavaScript, so it is the only island (client:visible).
+// The FAQ uses native <details name="faq">: an exclusive accordion that works
+// without hydration. The shadcn Accordion needs one React tree for its context,
+// which an Astro page cannot give to separate child components.
+// Metric icons are React elements made with createElement: Astro frontmatter
+// cannot hold JSX, and StatCard renders on the server with no hydration.
+import {
+  ArrowRight,
+  BadgeCheck,
+  Calculator,
+  ChartLine,
+  Check,
+  ChevronDown,
+  Clock,
+  FileSpreadsheet,
+  Landmark,
+  PiggyBank,
+  Receipt,
+  ShieldCheck,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import { createElement } from 'react';
+import CarouselWithPause, { type CarouselSlide } from '@/components/cp/CarouselWithPause';
+import StatCard, { type StatCardProps } from '@/components/cp/StatCard';
+import StatusAlert from '@/components/cp/StatusAlert';
+import type { Crumb } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: 'Landing page', href: '/templates/landing' },
+];
+
+// Link buttons. No fixed height: min-h plus padding, so text can grow and wrap.
+const btnBase =
+  'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-base font-medium no-underline hover:no-underline focus-visible:no-underline';
+const btnPrimary = `${btnBase} border-transparent bg-primary text-primary-foreground hover:bg-link-hover hover:text-primary-foreground focus-visible:text-primary-foreground`;
+const btnOutline = `${btnBase} border-input bg-background text-foreground hover:bg-muted hover:text-foreground focus-visible:text-foreground`;
+
+const customers = [
+  'Harbor and Pine Bakery',
+  'Northfield Family Dental',
+  'Kestrel Design Studio',
+  'Ostrander Bike Works',
+  'Willowbrook Tutoring',
+  'Marlowe and Daughters Plumbing',
+];
+
+const features = [
+  {
+    icon: Wallet,
+    title: 'Budgets that match your bank',
+    body: 'Connect a business account and every transaction lands in a category. Set a monthly limit per category and see what is left at a glance.',
+    link: { label: 'Open the dashboard template', href: '/templates/dashboard' },
+  },
+  {
+    icon: Receipt,
+    title: 'Invoices that get paid',
+    body: 'Send an invoice in under a minute. Ledgerline reminds the client 3 days before and on the due date, and marks it paid when the money arrives.',
+    link: { label: 'Browse the tools directory', href: '/templates/tools' },
+  },
+  {
+    icon: Calculator,
+    title: 'Quarterly tax estimates',
+    body: 'Enter your expected income and deductions once. The estimator works out each quarterly payment and the date it is due.',
+    link: { label: 'Try the calculator template', href: '/templates/calculator' },
+  },
+  {
+    icon: ChartLine,
+    title: 'Cash flow 90 days ahead',
+    body: 'Recurring bills, payroll and open invoices roll into one forecast line, so a thin week shows up a month before it happens.',
+    link: { label: 'Explore the app demo', href: '/app' },
+  },
+  {
+    icon: FileSpreadsheet,
+    title: 'Clean exports for your accountant',
+    body: 'Export a profit and loss report, a general ledger or every receipt for the year as CSV or PDF. No reformatting at tax time.',
+    link: { label: 'Open the settings template', href: '/templates/settings' },
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Read-only bank access',
+    body: 'Ledgerline can see transactions but can never move money. Sign-in uses passkeys or a one-time code, and every change is logged.',
+    link: { label: 'Read the sign-in flow', href: '/templates/auth' },
+  },
+];
+
+const testimonials: CarouselSlide[] = [
+  {
+    title: 'Maya Okafor, owner of Harbor and Pine Bakery',
+    body: '"I used to reconcile flour invoices on Sunday nights. Now the bank feed sorts them for me, and I check the budget page once a week with my coffee."',
+    link: { label: 'Read the article template', href: '/templates/article' },
+  },
+  {
+    title: 'Dr. Luis Ferreira, Northfield Family Dental',
+    body: '"Insurance payments arrive weeks after a visit. The 90-day forecast shows exactly when payroll will be tight, so we stopped borrowing for short gaps."',
+    link: { label: 'See the dashboard template', href: '/templates/dashboard' },
+  },
+  {
+    title: 'Priya Raman, founder of Kestrel Design Studio',
+    body: '"Clients pay faster because the reminders go out on their own. Our average time to payment dropped from 34 days to 19."',
+    link: { label: 'Look at the tools directory', href: '/templates/tools' },
+  },
+  {
+    title: 'Tom Ostrander, Ostrander Bike Works',
+    body: '"My accountant asked what changed. The year-end export was the first one she did not have to send back with questions."',
+    link: { label: 'Browse the blog template', href: '/templates/blog' },
+  },
+];
+
+const metrics: StatCardProps[] = [
+  {
+    label: 'Invoices sent last month',
+    value: '48,210',
+    description: 'Across all Ledgerline teams',
+    trend: { direction: 'up', text: '+11% vs the month before' },
+    icon: createElement(Receipt, { className: 'size-4' }),
+  },
+  {
+    label: 'Average days to get paid',
+    value: '19 days',
+    description: 'Teams using automatic reminders',
+    trend: { direction: 'down', text: '15 days faster than before', tone: 'positive' },
+    icon: createElement(Clock, { className: 'size-4' }),
+  },
+  {
+    label: 'Bank feeds connected',
+    value: '3,900+',
+    description: 'Banks and credit unions in the US and Canada',
+    trend: { direction: 'up', text: '+120 this quarter' },
+    icon: createElement(Landmark, { className: 'size-4' }),
+  },
+  {
+    label: 'Small businesses on Ledgerline',
+    value: '12,400',
+    description: 'From 1-person studios to 40-person clinics',
+    trend: { direction: 'flat', text: 'Steady growth, no paid ads' },
+    icon: createElement(Users, { className: 'size-4' }),
+  },
+];
+
+const plans = [
+  {
+    name: 'Starter',
+    price: '$0',
+    period: 'per month',
+    summary: 'For freelancers who send a few invoices a month.',
+    points: ['1 bank account', '10 invoices a month', 'Quarterly tax estimate'],
+    featured: false,
+  },
+  {
+    name: 'Team',
+    price: '$24',
+    period: 'per month, billed yearly',
+    summary: 'For small teams that want budgets and a forecast.',
+    points: ['5 bank accounts', 'Unlimited invoices and reminders', '90-day cash flow forecast'],
+    featured: true,
+  },
+  {
+    name: 'Practice',
+    price: '$59',
+    period: 'per month, billed yearly',
+    summary: 'For clinics and shops with staff and an accountant.',
+    points: ['Unlimited bank accounts', 'Accountant seat at no cost', 'Audit log and CSV or PDF exports'],
+    featured: false,
+  },
+];
+
+const faqs = [
+  {
+    q: 'Can Ledgerline move money out of my bank account?',
+    a: 'No. Bank connections are read-only. Ledgerline can read balances and transactions, but it cannot start a payment or a transfer.',
+  },
+  {
+    q: 'How accurate are the quarterly tax estimates?',
+    a: 'The estimator uses your categorized income and the current federal brackets. It is a planning tool, not tax advice. Your accountant can review the numbers with a free accountant seat on the Practice plan.',
+  },
+  {
+    q: 'What happens to my data if I cancel?',
+    a: 'You keep read access for 90 days and can export everything as CSV or PDF at any time. After 90 days the data is deleted, and we email you a week before.',
+  },
+  {
+    q: 'Can I switch plans later?',
+    a: 'Yes. Upgrades apply at once and are prorated. Downgrades apply at the end of the billing period, so you never lose features you have paid for.',
+  },
+  {
+    q: 'Do you support businesses outside the US and Canada?',
+    a: 'Invoices and budgets work in any currency. Bank feeds and tax estimates are only available in the US and Canada for now.',
+  },
+];
+---
+
+<BaseLayout
+  title="Landing page"
+  description="Landing page template for Ledgerline, a sample finance tool hub: hero, features, customer quotes, metrics, pricing and FAQs."
+  breadcrumbs={breadcrumbs}
+>
+  <div class="flex flex-col gap-16">
+    <!-- Hero -->
+    <section aria-labelledby="hero-title" class="mx-auto flex max-w-3xl flex-col items-center gap-5 pt-4 text-center">
+      <p class="inline-flex items-center gap-2 rounded-full border border-input bg-card px-3 py-1 text-sm font-medium">
+        <BadgeCheck aria-hidden="true" className="size-4 shrink-0 text-success" />
+        <span>New: 90-day cash flow forecast</span>
+      </p>
+      <h1 id="hero-title" class="text-4xl leading-tight font-bold text-balance sm:text-5xl">
+        Every money task for your small business, in one calm place
+      </h1>
+      <p class="max-w-prose text-lg text-muted-foreground">
+        Ledgerline brings budgets, invoices, tax estimates and a cash flow forecast together. Set it up in
+        an afternoon and spend Sunday nights on something else.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/templates/auth" class={btnPrimary}>
+          Start free, no card needed
+          <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+        </a>
+        <a href="/app" class={btnOutline}>See the live demo</a>
+      </div>
+      <p class="text-sm text-muted-foreground">Free for 1 bank account and 10 invoices a month.</p>
+    </section>
+
+    <StatusAlert status="info" title="This is a page template" className="mx-auto max-w-3xl">
+      Ledgerline is a sample product. Its customers, quotes, figures and prices are examples. Every link
+      opens another Clear Paper template.
+    </StatusAlert>
+
+    <!-- Customer names -->
+    <section aria-labelledby="customers-title" class="flex flex-col items-center gap-4">
+      <h2 id="customers-title" class="text-sm font-semibold text-muted-foreground">
+        Trusted by more than 12,000 small businesses, including
+      </h2>
+      <ul class="flex flex-wrap justify-center gap-x-8 gap-y-3">
+        {
+          customers.map((name) => (
+            <li class="text-lg font-semibold text-foreground">{name}</li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- Features -->
+    <section aria-labelledby="features-title" class="flex flex-col gap-6">
+      <div class="flex max-w-2xl flex-col gap-2">
+        <h2 id="features-title" class="text-3xl font-semibold">What Ledgerline does for you</h2>
+        <p class="text-muted-foreground">
+          Six tools that share one ledger, so a paid invoice updates your budget, your forecast and your
+          tax estimate at the same time.
+        </p>
+      </div>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          features.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <li class="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 text-card-foreground">
+                <span
+                  aria-hidden="true"
+                  class="inline-flex size-10 items-center justify-center rounded-lg bg-secondary text-primary"
+                >
+                  <Icon className="size-5" />
+                </span>
+                <h3 class="text-lg font-semibold leading-snug">{feature.title}</h3>
+                <p class="text-muted-foreground">{feature.body}</p>
+                <p class="mt-auto">
+                  <a href={feature.link.href} class="font-medium">
+                    {feature.link.label}
+                  </a>
+                </p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <!-- Testimonials -->
+    <section aria-labelledby="quotes-title" class="flex flex-col gap-6">
+      <div class="flex max-w-2xl flex-col gap-2">
+        <h2 id="quotes-title" class="text-3xl font-semibold">What owners say</h2>
+        <p class="text-muted-foreground">
+          Four customers on what changed after their first quarter. Use the buttons or the slide picker to
+          move between quotes. The carousel never moves on its own.
+        </p>
+      </div>
+      <CarouselWithPause client:visible label="Customer quotes" slides={testimonials} />
+    </section>
+
+    <!-- Metrics -->
+    <section aria-labelledby="metrics-title" class="flex flex-col gap-6">
+      <div class="flex max-w-2xl flex-col gap-2">
+        <h2 id="metrics-title" class="text-3xl font-semibold">Ledgerline in numbers</h2>
+        <p class="text-muted-foreground">Figures are sample data for this template.</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {metrics.map((metric) => <StatCard {...metric} />)}
+      </div>
+    </section>
+
+    <!-- Pricing teaser -->
+    <section aria-labelledby="pricing-title" class="flex flex-col gap-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex max-w-2xl flex-col gap-2">
+          <h2 id="pricing-title" class="text-3xl font-semibold">Simple plans, no setup fee</h2>
+          <p class="text-muted-foreground">Prices in US dollars. Monthly billing costs 20% more.</p>
+        </div>
+        <a href="/templates/pricing" class="inline-flex items-center gap-1 font-medium">
+          Compare every feature
+          <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+        </a>
+      </div>
+      <ul class="grid gap-4 md:grid-cols-3">
+        {
+          plans.map((plan) => (
+            <li
+              class:list={[
+                'flex flex-col gap-4 rounded-xl border bg-card p-5 text-card-foreground',
+                plan.featured ? 'border-2 border-primary' : 'border-border',
+              ]}
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xl font-semibold">{plan.name}</h3>
+                {plan.featured && (
+                  <span class="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-sm font-medium text-primary-foreground">
+                    <PiggyBank aria-hidden="true" className="size-4 shrink-0" />
+                    Most popular
+                  </span>
+                )}
+              </div>
+              <p>
+                <span class="text-3xl font-bold tabular-nums">{plan.price}</span>{' '}
+                <span class="text-muted-foreground">{plan.period}</span>
+              </p>
+              <p class="text-muted-foreground">{plan.summary}</p>
+              <ul class="flex flex-col gap-2">
+                {plan.points.map((point) => (
+                  <li class="flex items-start gap-2">
+                    <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-success" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={plan.name === 'Starter' ? '/templates/auth' : '/templates/pricing'}
+                class:list={['mt-auto', plan.featured ? btnPrimary : btnOutline]}
+              >
+                {plan.name === 'Starter' ? 'Start free' : `Choose ${plan.name}`}
+                <span class="sr-only">{plan.name === 'Starter' ? ' on the Starter plan' : ' plan'}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- FAQ -->
+    <section aria-labelledby="faq-title" class="flex max-w-3xl flex-col gap-6">
+      <h2 id="faq-title" class="text-3xl font-semibold">Questions owners ask first</h2>
+      <div class="rounded-xl border border-border bg-card text-card-foreground">
+        {
+          faqs.map((item, index) => (
+            <details
+              name="faq"
+              class:list={['group', index > 0 && 'border-t border-border']}
+              open={index === 0}
+            >
+              <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-5 py-3 text-base font-medium hover:bg-muted [&::-webkit-details-marker]:hidden">
+                <span>{item.q}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-5 shrink-0 transition-transform group-open:rotate-180"
+                />
+              </summary>
+              <p class="px-5 pt-1 pb-4 text-muted-foreground">{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+      <!-- Body colour, not muted: inline links need 3:1 against the text around them. -->
+      <p class="text-foreground">
+        Still unsure? Read the <a href="/docs/">docs</a> or browse the{' '}
+        <a href="/knowledge">knowledge base</a>.
+      </p>
+    </section>
+
+    <!-- Call to action -->
+    <section
+      aria-labelledby="cta-title"
+      class="flex flex-col items-center gap-4 rounded-xl border border-border bg-secondary px-6 py-10 text-center text-secondary-foreground"
+    >
+      <h2 id="cta-title" class="text-3xl font-semibold text-balance">
+        Close this quarter with your books already done
+      </h2>
+      <p class="max-w-prose text-muted-foreground">
+        Connect one bank account, send your next invoice and get a tax estimate today. It takes about 20
+        minutes.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/templates/auth" class={btnPrimary}>
+          Create a free account
+          <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+        </a>
+        <a href="/templates/pricing" class={btnOutline}>View pricing</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
