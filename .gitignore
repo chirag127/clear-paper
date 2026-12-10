@@ -5,3 +5,9 @@ test-results/
 playwright-report/
 .DS_Store
 .playwright-cli/
+.astro/
+*.log
+.env
+.env.*
+!.env.example
+.cache/
