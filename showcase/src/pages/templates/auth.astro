@@ -1,0 +1,118 @@
+---
+// Sign in template: sign in, create account and reset password in Tabs,
+// with a one-time code step, a passkey button, and error and success states.
+// The interactive panel is one React island (state is shared across the tabs).
+import { KeyRound, LockKeyhole, ShieldCheck } from 'lucide-react';
+import StatusAlert from '@/components/cp/StatusAlert';
+import type { Crumb } from '@/data/nav';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AuthPanel from './_auth/AuthPanel';
+
+const breadcrumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Templates', href: '/templates' },
+  { label: 'Sign in', href: '/templates/auth' },
+];
+
+const points = [
+  {
+    icon: KeyRound,
+    title: 'Passkey first',
+    body: 'A passkey button sits above the email form. Browsers without passkey support get a clear warning.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Two-step code',
+    body: 'A 6-digit code input accepts paste, shows digits only, and explains how long the code lasts.',
+  },
+  {
+    icon: LockKeyhole,
+    title: 'Errors that help',
+    body: 'Each field shows its own message, focus moves to the first problem, and repeated failures say what happens next.',
+  },
+];
+---
+
+<BaseLayout
+  title="Sign in"
+  description="Sign in, create account and reset password screens with a passkey button, a one-time code step, visible labels and clear error and success messages."
+  breadcrumbs={breadcrumbs}
+>
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start">
+    <section aria-labelledby="auth-intro" class="flex flex-col gap-6">
+      <div class="flex flex-col gap-3">
+        <h1 id="auth-intro" class="text-3xl font-semibold">Sign in template</h1>
+        <p class="max-w-prose text-base">
+          Three account flows in one panel: sign in, create an account and reset a password. Every label stays
+          visible above its field, and every status uses an icon and words, never colour alone.
+        </p>
+        <p class="max-w-prose text-sm text-muted-foreground">
+          Nothing is sent anywhere. The panel simulates each response so you can try every state.
+        </p>
+      </div>
+
+      <ul class="flex flex-col gap-4">
+        {
+          points.map(({ icon: Icon, title, body }) => (
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-foreground">
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
+              <div>
+                <h2 class="text-base font-semibold">{title}</h2>
+                <p class="text-sm text-muted-foreground">{body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <details class="rounded-lg border border-input bg-card p-4 text-sm">
+        <summary class="cursor-pointer font-semibold">How to try each state</summary>
+        <ul class="mt-3 flex list-disc flex-col gap-2 ps-5">
+          <li>
+            Sign in with <code>ada@example.com</code> and <code>correct-horse-battery</code>, then enter the code
+            <code>246810</code>.
+          </li>
+          <li>Use any other password to see the error. Five wrong tries pause sign in.</li>
+          <li>Submit an empty form to see the field errors and the focus move to the first one.</li>
+          <li>Create an account with <code>ada@example.com</code> to see the account-exists error.</li>
+          <li>Reset a password with any email, then enter the same code and a new password of 12 characters.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section
+      aria-labelledby="auth-panel-title"
+      class="flex flex-col gap-4 rounded-xl border border-input bg-card p-5 shadow-sm sm:p-6"
+    >
+      <h2 id="auth-panel-title" class="text-xl font-semibold">Your Clear Paper account</h2>
+      <AuthPanel client:load />
+    </section>
+  </div>
+
+  <section aria-labelledby="auth-states" class="mt-12 flex flex-col gap-4">
+    <h2 id="auth-states" class="text-2xl font-semibold">Messages at a glance</h2>
+    <p class="max-w-prose text-sm text-muted-foreground">
+      The same messages the panel shows, side by side for review. Each has an icon, a status word and a next step.
+    </p>
+    <div class="grid gap-4 md:grid-cols-2">
+      <StatusAlert status="error" title="The email or password is not right">
+        Check both and try again. You have 4 tries left before sign in pauses for 15 minutes.
+      </StatusAlert>
+      <StatusAlert status="warning" title="Sign in is paused for 15 minutes">
+        Too many tries. Reset your password now, or wait and try again.
+      </StatusAlert>
+      <StatusAlert status="info" title="We sent a 6-digit code">
+        Check the inbox for a•••@example.com. The code expires in 10 minutes.
+      </StatusAlert>
+      <StatusAlert status="success" title="Your password has changed">
+        We signed you out on every other device. Use the new password the next time you sign in.
+      </StatusAlert>
+    </div>
+    <p class="text-sm">
+      More page templates: <a href="/templates/error">error page</a>, <a href="/templates/settings">settings</a> and
+      the <a href="/templates">full template list</a>.
+    </p>
+  </section>
+</BaseLayout>
