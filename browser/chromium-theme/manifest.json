@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Clear Paper",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Light, high-contrast theme for Chromium browsers (Chrome, Edge, Brave, Vivaldi, Opera). Generated from Clear Paper tokens.",
   "icons": {
     "128": "icon.png"
@@ -59,14 +59,14 @@
         19
       ],
       "tab_background_text": [
-        61,
-        55,
-        47
+        78,
+        71,
+        61
       ],
       "tab_background_text_inactive": [
-        61,
-        55,
-        47
+        78,
+        71,
+        61
       ],
       "bookmark_text": [
         26,
@@ -89,9 +89,9 @@
         19
       ],
       "ntp_link": [
-        10,
-        60,
-        140
+        31,
+        69,
+        168
       ],
       "ntp_header": [
         241,

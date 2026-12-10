@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           Clear Paper
 @namespace      github.com/chirag127/clear-paper
-@version        0.2.1
+@version        0.3.0
 @description    Light, high-contrast reading style. Turn it off per site in Stylus.
 @author         Chirag Singhal (https://github.com/chirag127)
 @license        MIT
@@ -12,27 +12,29 @@
 /* Generated from tokens/tokens.json by npm run build. Do not edit. */
 @-moz-document regexp("https?://.*") {
   html { color-scheme: light !important; background: #FAF7F0 !important; }
-  body { background: #FAF7F0 !important; color: #1A1713 !important; line-height: 1.7 !important; }
+  body { background: #FAF7F0 !important; color: #1A1713 !important; line-height: 1.6 !important; }
   body *:not(img, video, svg, svg *, canvas, picture, iframe, embed, object) {
     background-color: transparent !important;
     background-image: none !important;
     color: #1A1713 !important;
-    border-color: #5C5346 !important;
+    border-color: #8C8373 !important;
     text-shadow: none !important;
     font-style: normal !important;
-    letter-spacing: 0.02em !important;
+    letter-spacing: normal !important;
   }
-  body :is(p, li, dd, dt, td, th, label, blockquote, h1, h2, h3, h4, h5, h6, a, span, div, button, input, textarea, select) { font-family: "Atkinson Hyperlegible", "Noto Sans Devanagari", "Noto Sans Oriya", Verdana, system-ui, sans-serif !important; }
-  body :is(code, kbd, samp, pre, pre *) { font-family: "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", Consolas, monospace !important; background-color: #F1EBDD !important; }
-  body :is(p, li, dd, blockquote) { line-height: 1.7 !important; }
+  body :is(p, li, dd, dt, td, th, label, blockquote, h1, h2, h3, h4, h5, h6, a, span, div, button, input, textarea, select) { font-family: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif !important; }
+  body :is(code, kbd, samp, pre, pre *) { font-family: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", Consolas, monospace !important; background-color: #F1EBDD !important; }
+  body :is(p, li, dd, blockquote) { line-height: 1.6 !important; }
   body *::before, body *::after { color: inherit !important; background-color: transparent !important; background-image: none !important; text-shadow: none !important; }
-  body ::placeholder { color: #3D372F !important; opacity: 1 !important; }
+  body ::placeholder { color: #4E473D !important; opacity: 1 !important; }
   body :is(em, i, cite) { font-weight: 700 !important; }
-  body :is(input, textarea, select) { background-color: #FFFDF8 !important; border: 2px solid #5C5346 !important; }
-  body :is(button, [role="button"], input[type="submit"], input[type="button"]) { border: 2px solid #5C5346 !important; }
-  body a, body a * { color: #0A3C8C !important; text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px !important; }
-  body a:visited, body a:visited * { color: #5A2A82 !important; }
-  :focus-visible { outline: 3px solid #1A1713 !important; outline-offset: 3px !important; box-shadow: 0 0 0 6px #FFD21F !important; }
-  ::selection { background: #0A3C8C !important; color: #FFFFFF !important; }
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  body :is(input, textarea, select) { background-color: #FFFDF8 !important; border: 2px solid #8C8373 !important; }
+  body :is(button, [role="button"], input[type="submit"], input[type="button"]) { border: 2px solid #8C8373 !important; }
+  body a, body a * { color: #2F5FD0 !important; text-decoration: underline !important; text-underline-offset: 0.2em !important; }
+  body a:hover, body a:hover * { color: #1F45A8 !important; }
+  :focus-visible { outline: 2px solid #1F45A8 !important; outline-offset: 2px !important; }
+  ::selection { background: #F5E08C !important; color: #1A1713 !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
 }

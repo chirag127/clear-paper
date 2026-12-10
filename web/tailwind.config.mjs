@@ -7,34 +7,56 @@ export default {
   ],
   "theme": {
     "colors": {
-      "canvas": "var(--color-canvas)",
-      "surface": "var(--color-surface)",
-      "field": "var(--color-field)",
-      "text": "var(--color-text)",
-      "text-muted": "var(--color-text-muted)",
-      "border": "var(--color-border)",
-      "primary": "var(--color-primary)",
-      "primary-hover": "var(--color-primary-hover)",
-      "primary-text": "var(--color-primary-text)",
-      "visited": "var(--color-visited)",
-      "success": "var(--color-success)",
-      "warning": "var(--color-warning)",
-      "error": "var(--color-error)",
-      "error-hover": "var(--color-error-hover)",
-      "focus-inner": "var(--color-focus-inner)",
-      "focus-outer": "var(--color-focus-outer)",
-      "selection": "var(--color-selection)",
-      "selection-text": "var(--color-selection-text)",
-      "term-selection": "var(--color-term-selection)",
+      "background": "var(--background)",
+      "foreground": "var(--foreground)",
+      "card": "var(--card)",
+      "card-foreground": "var(--card-foreground)",
+      "popover": "var(--popover)",
+      "popover-foreground": "var(--popover-foreground)",
+      "primary": "var(--primary)",
+      "primary-foreground": "var(--primary-foreground)",
+      "secondary": "var(--secondary)",
+      "secondary-foreground": "var(--secondary-foreground)",
+      "muted": "var(--muted)",
+      "muted-foreground": "var(--muted-foreground)",
+      "accent": "var(--accent)",
+      "accent-foreground": "var(--accent-foreground)",
+      "destructive": "var(--destructive)",
+      "destructive-foreground": "var(--destructive-foreground)",
+      "border": "var(--border)",
+      "input": "var(--input)",
+      "ring": "var(--ring)",
+      "link": "var(--link)",
+      "link-hover": "var(--link-hover)",
+      "success": "var(--success)",
+      "warning": "var(--warning)",
+      "info": "var(--info)",
+      "selection": "var(--selection)",
+      "chart-1": "var(--chart-1)",
+      "chart-2": "var(--chart-2)",
+      "chart-3": "var(--chart-3)",
+      "chart-4": "var(--chart-4)",
+      "chart-5": "var(--chart-5)",
+      "chart-6": "var(--chart-6)",
+      "sidebar": "var(--sidebar)",
+      "sidebar-foreground": "var(--sidebar-foreground)",
+      "sidebar-primary": "var(--sidebar-primary)",
+      "sidebar-primary-foreground": "var(--sidebar-primary-foreground)",
+      "sidebar-accent": "var(--sidebar-accent)",
+      "sidebar-accent-foreground": "var(--sidebar-accent-foreground)",
+      "sidebar-border": "var(--sidebar-border)",
+      "sidebar-ring": "var(--sidebar-ring)",
       "transparent": "transparent",
       "current": "currentColor"
     },
     "fontFamily": {
-      "body": "var(--font-body)",
+      "sans": "var(--font-sans)",
       "mono": "var(--font-mono)"
     },
     "fontWeight": {
       "normal": "400",
+      "medium": "500",
+      "semibold": "600",
       "bold": "700"
     },
     "lineHeight": {
@@ -47,6 +69,7 @@ export default {
     "fontSize": {
       "small": "var(--text-small)",
       "body": "var(--text-body)",
+      "lead": "var(--text-lead)",
       "h3": "var(--text-h3)",
       "h2": "var(--text-h2)",
       "h1": "var(--text-h1)",
@@ -82,6 +105,13 @@ export default {
       "maxWidth": {
         "measure": "var(--measure)",
         "page": "var(--page-width)"
+      },
+      "transitionDuration": {
+        "fast": "var(--duration-fast)",
+        "base": "var(--duration-base)"
+      },
+      "transitionTimingFunction": {
+        "standard": "var(--ease-standard)"
       }
     }
   }

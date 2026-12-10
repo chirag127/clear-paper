@@ -1,8 +1,8 @@
 {
   "name": "clear-paper",
   "displayName": "Clear Paper",
-  "description": "A light, high-contrast colour theme. Text colours are measured at 7:1 or better (WCAG AAA) against the background.",
-  "version": "0.2.1",
+  "description": "A warm, light colour theme. Every text colour is measured at 4.5:1 or better (WCAG AA) against its background.",
+  "version": "0.3.0",
   "publisher": "Chiragsinghal",
   "author": {
     "name": "Chirag Singhal",
@@ -26,11 +26,10 @@
   ],
   "keywords": [
     "low vision",
-    "high contrast",
     "accessibility",
     "light theme",
     "wcag",
-    "aaa"
+    "readable"
   ],
   "galleryBanner": {
     "color": "#FAF7F0",

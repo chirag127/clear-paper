@@ -1,0 +1,134 @@
+/* Generated from tokens/tokens.json by npm run build. Do not edit.
+   Clear Paper 0.3.0 theme for Basecoat plain-HTML pages. Load it after basecoat.css.
+   Light only: .dark gets the same light values, so a stray dark class changes nothing.
+   Fonts: @fontsource-variable/atkinson-hyperlegible-next and @fontsource-variable/atkinson-hyperlegible-mono,
+   or Google Fonts: https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@200..800&family=Atkinson+Hyperlegible+Mono:wght@200..800&display=swap */
+:root,
+.dark {
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: #FAF7F0;
+  --foreground: #1A1713;
+  --card: #FFFDF8;
+  --card-foreground: #1A1713;
+  --popover: #FFFDF8;
+  --popover-foreground: #1A1713;
+  --primary: #2F5FD0;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F1EBDD;
+  --secondary-foreground: #1A1713;
+  --muted: #F1EBDD;
+  --muted-foreground: #4E473D;
+  --accent: #E9E1D0;
+  --accent-foreground: #1A1713;
+  --destructive: #A11D1D;
+  --destructive-foreground: #FFFFFF;
+  --border: #CFC6B4;
+  --input: #8C8373;
+  --ring: #1F45A8;
+  --link: #2F5FD0;
+  --link-hover: #1F45A8;
+  --success: #1E6B3A;
+  --warning: #8A4A00;
+  --info: #0B5D7A;
+  --selection: #F5E08C;
+  --chart-1: #2F5FD0;
+  --chart-2: #C2410C;
+  --chart-3: #15803D;
+  --chart-4: #7E22CE;
+  --chart-5: #B45309;
+  --chart-6: #0E7490;
+  --sidebar: #F1EBDD;
+  --sidebar-foreground: #1A1713;
+  --sidebar-primary: #2F5FD0;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E9E1D0;
+  --sidebar-accent-foreground: #1A1713;
+  --sidebar-border: #CFC6B4;
+  --sidebar-ring: #1F45A8;
+  --font-text: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
+  --font-code: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-sans: var(--font-text);
+  --font-mono: var(--font-code);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --scrollbar-thumb: var(--input);
+  --chevron-down-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%234E473D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  --chevron-down-icon-50: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%234E473D' stroke-opacity='0.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  --check-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%234E473D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg>");
+}
+
+@layer base {
+  html {
+    font-family: var(--font-text);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-text);
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-code);
+  }
+
+  /* Text-size control: cp-init.js sets data-text-size on <html> before the first paint. */
+  html[data-text-size="100"] {
+    font-size: 100%;
+  }
+  html[data-text-size="112.5"] {
+    font-size: 112.5%;
+  }
+  html[data-text-size="125"] {
+    font-size: 125%;
+  }
+  html[data-text-size="137.5"] {
+    font-size: 137.5%;
+  }
+  html[data-text-size="150"] {
+    font-size: 150%;
+  }
+
+  /* Links: no underline at rest; underline on hover and keyboard focus. */
+  a {
+    color: var(--link);
+    text-decoration: none;
+  }
+  a:hover,
+  a:focus-visible {
+    color: var(--link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  ::selection {
+    background-color: var(--selection);
+    color: var(--foreground);
+  }
+}
+
+/* Unlayered on purpose: it must win over component styles. */
+/* Focus ring: always visible for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Motion uses --duration-fast or --duration-base. All of it stops under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

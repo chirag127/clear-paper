@@ -18,6 +18,6 @@
   "workbench.reduceMotion": "on",
   "terminal.integrated.fontFamily": "'Atkinson Hyperlegible Mono', 'Cascadia Mono', Consolas, monospace",
   "terminal.integrated.fontSize": 15,
-  "terminal.integrated.minimumContrastRatio": 7,
+  "terminal.integrated.minimumContrastRatio": 4.5,
   "terminal.integrated.cursorBlinking": false
 }

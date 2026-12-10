@@ -1,0 +1,145 @@
+/* Generated from tokens/tokens.json by npm run build. Do not edit.
+   Clear Paper 0.3.0 theme for Astro Starlight. Add it to customCss after the two font packages.
+   Light only: the same values apply whatever data-theme says. Pair it with a ThemeProvider override
+   that always sets data-theme="light". */
+:root,
+::backdrop {
+  color-scheme: light;
+  --background: #FAF7F0;
+  --foreground: #1A1713;
+  --card: #FFFDF8;
+  --card-foreground: #1A1713;
+  --popover: #FFFDF8;
+  --popover-foreground: #1A1713;
+  --primary: #2F5FD0;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F1EBDD;
+  --secondary-foreground: #1A1713;
+  --muted: #F1EBDD;
+  --muted-foreground: #4E473D;
+  --accent: #E9E1D0;
+  --accent-foreground: #1A1713;
+  --destructive: #A11D1D;
+  --destructive-foreground: #FFFFFF;
+  --border: #CFC6B4;
+  --input: #8C8373;
+  --ring: #1F45A8;
+  --link: #2F5FD0;
+  --link-hover: #1F45A8;
+  --success: #1E6B3A;
+  --warning: #8A4A00;
+  --info: #0B5D7A;
+  --selection: #F5E08C;
+  --chart-1: #2F5FD0;
+  --chart-2: #C2410C;
+  --chart-3: #15803D;
+  --chart-4: #7E22CE;
+  --chart-5: #B45309;
+  --chart-6: #0E7490;
+  --sidebar: #F1EBDD;
+  --sidebar-foreground: #1A1713;
+  --sidebar-primary: #2F5FD0;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E9E1D0;
+  --sidebar-accent-foreground: #1A1713;
+  --sidebar-border: #CFC6B4;
+  --sidebar-ring: #1F45A8;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --sl-color-white: #1A1713;
+  --sl-color-gray-1: #1A1713;
+  --sl-color-gray-2: #1A1713;
+  --sl-color-gray-3: #4E473D;
+  --sl-color-gray-4: #8C8373;
+  --sl-color-gray-5: #CFC6B4;
+  --sl-color-gray-6: #F1EBDD;
+  --sl-color-gray-7: #FFFDF8;
+  --sl-color-black: #FAF7F0;
+  --sl-color-orange-low: #EFE6D8;
+  --sl-color-orange: #8A4A00;
+  --sl-color-orange-high: #8A4A00;
+  --sl-color-green-low: #E4E9DE;
+  --sl-color-green: #1E6B3A;
+  --sl-color-green-high: #1E6B3A;
+  --sl-color-blue-low: #E6E8ED;
+  --sl-color-blue: #2F5FD0;
+  --sl-color-blue-high: #1F45A8;
+  --sl-color-purple-low: #EEE2ED;
+  --sl-color-purple: #7E22CE;
+  --sl-color-purple-high: #7E22CE;
+  --sl-color-red-low: #F1E1DB;
+  --sl-color-red: #A11D1D;
+  --sl-color-red-high: #A11D1D;
+  --sl-color-accent-low: #E6E8ED;
+  --sl-color-accent: #2F5FD0;
+  --sl-color-accent-high: #1F45A8;
+  --sl-color-text: #1A1713;
+  --sl-color-text-accent: #2F5FD0;
+  --sl-color-text-invert: #FAF7F0;
+  --sl-color-bg: #FAF7F0;
+  --sl-color-bg-nav: #FAF7F0;
+  --sl-color-bg-sidebar: #FAF7F0;
+  --sl-color-bg-inline-code: #F1EBDD;
+  --sl-color-bg-accent: #2F5FD0;
+  --sl-color-hairline-light: #CFC6B4;
+  --sl-color-hairline: #CFC6B4;
+  --sl-color-hairline-shade: #CFC6B4;
+  --sl-color-backdrop-overlay: rgb(26 23 19 / 0.5);
+  --sl-font: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
+  --sl-font-mono: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+/* Links in content: no underline at rest; underline on hover and keyboard focus. */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--sl-color-text-accent);
+  text-decoration: none;
+}
+.sl-markdown-content a:not(:where(.not-content *)):hover,
+.sl-markdown-content a:not(:where(.not-content *)):focus-visible {
+  color: var(--sl-color-accent-high);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Text-size control: cp-init.js sets data-text-size on <html> before the first paint. */
+html[data-text-size="100"] {
+  font-size: 100%;
+}
+html[data-text-size="112.5"] {
+  font-size: 112.5%;
+}
+html[data-text-size="125"] {
+  font-size: 125%;
+}
+html[data-text-size="137.5"] {
+  font-size: 137.5%;
+}
+html[data-text-size="150"] {
+  font-size: 150%;
+}
+
+::selection {
+  background-color: var(--selection);
+  color: var(--foreground);
+}
+
+/* Focus ring: always visible for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Motion uses --duration-fast or --duration-base. All of it stops under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

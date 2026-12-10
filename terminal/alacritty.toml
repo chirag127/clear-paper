@@ -13,28 +13,28 @@ background = "#F5E08C"
 
 [colors.search]
 matches = { foreground = "#1A1713", background = "#F5E08C" }
-focused_match = { foreground = "#FAF7F0", background = "#0A3C8C" }
+focused_match = { foreground = "#FAF7F0", background = "#1F45A8" }
 
 [colors.hints]
-start = { foreground = "#FAF7F0", background = "#0A3C8C" }
+start = { foreground = "#FAF7F0", background = "#1F45A8" }
 end = { foreground = "#1A1713", background = "#F5E08C" }
 
 [colors.normal]
 black = "#1A1713"
-red = "#891919"
-green = "#095225"
-yellow = "#594300"
-blue = "#0A3C8C"
-magenta = "#6B1A63"
-cyan = "#004D61"
-white = "#3D372F"
+red = "#A11D1D"
+green = "#1E6B3A"
+yellow = "#8A4A00"
+blue = "#1F45A8"
+magenta = "#7E22CE"
+cyan = "#0B5D7A"
+white = "#4E473D"
 
 [colors.bright]
-black = "#4A4239"
-red = "#8B171C"
-green = "#095227"
-yellow = "#5A4300"
-blue = "#13419A"
-magenta = "#781E72"
-cyan = "#004D62"
-white = "#26221C"
+black = "#5F574B"
+red = "#B42318"
+green = "#166534"
+yellow = "#7A4F00"
+blue = "#2A52B8"
+magenta = "#6B21A8"
+cyan = "#155E75"
+white = "#2B261F"

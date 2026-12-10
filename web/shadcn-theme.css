@@ -1,0 +1,185 @@
+/* Generated from tokens/tokens.json by npm run build. Do not edit.
+   Clear Paper 0.3.0 theme for shadcn/ui on Tailwind CSS 4. Light only: it defines no dark-mode values.
+   Use: @import "tailwindcss"; then @import "<path>/web/shadcn-theme.css"; in the global stylesheet.
+   Fonts: @fontsource-variable/atkinson-hyperlegible-next and @fontsource-variable/atkinson-hyperlegible-mono,
+   or Google Fonts: https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@200..800&family=Atkinson+Hyperlegible+Mono:wght@200..800&display=swap
+   Links on accent backgrounds use text-link-hover: link on accent is under 4.5:1.
+   Motion: duration-(--duration-fast) or duration-(--duration-base) with ease-(--ease-standard). */
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: #FAF7F0;
+  --foreground: #1A1713;
+  --card: #FFFDF8;
+  --card-foreground: #1A1713;
+  --popover: #FFFDF8;
+  --popover-foreground: #1A1713;
+  --primary: #2F5FD0;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F1EBDD;
+  --secondary-foreground: #1A1713;
+  --muted: #F1EBDD;
+  --muted-foreground: #4E473D;
+  --accent: #E9E1D0;
+  --accent-foreground: #1A1713;
+  --destructive: #A11D1D;
+  --destructive-foreground: #FFFFFF;
+  --border: #CFC6B4;
+  --input: #8C8373;
+  --ring: #1F45A8;
+  --link: #2F5FD0;
+  --link-hover: #1F45A8;
+  --success: #1E6B3A;
+  --warning: #8A4A00;
+  --info: #0B5D7A;
+  --selection: #F5E08C;
+  --chart-1: #2F5FD0;
+  --chart-2: #C2410C;
+  --chart-3: #15803D;
+  --chart-4: #7E22CE;
+  --chart-5: #B45309;
+  --chart-6: #0E7490;
+  --sidebar: #F1EBDD;
+  --sidebar-foreground: #1A1713;
+  --sidebar-primary: #2F5FD0;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E9E1D0;
+  --sidebar-accent-foreground: #1A1713;
+  --sidebar-border: #CFC6B4;
+  --sidebar-ring: #1F45A8;
+  --font-text: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
+  --font-code: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-text);
+  --font-heading: var(--font-text);
+  --font-mono: var(--font-code);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-selection: var(--selection);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    font-family: var(--font-text);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-text);
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-code);
+  }
+
+  /* Text-size control: cp-init.js sets data-text-size on <html> before the first paint. */
+  html[data-text-size="100"] {
+    font-size: 100%;
+  }
+  html[data-text-size="112.5"] {
+    font-size: 112.5%;
+  }
+  html[data-text-size="125"] {
+    font-size: 125%;
+  }
+  html[data-text-size="137.5"] {
+    font-size: 137.5%;
+  }
+  html[data-text-size="150"] {
+    font-size: 150%;
+  }
+
+  /* Links: no underline at rest; underline on hover and keyboard focus. */
+  a {
+    color: var(--link);
+    text-decoration: none;
+  }
+  a:hover,
+  a:focus-visible {
+    color: var(--link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  ::selection {
+    background-color: var(--selection);
+    color: var(--foreground);
+  }
+}
+
+/* Unlayered on purpose: it must win over utilities such as outline-none. */
+/* Focus ring: always visible for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Motion uses --duration-fast or --duration-base. All of it stops under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
